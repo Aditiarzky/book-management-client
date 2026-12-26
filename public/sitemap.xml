@@ -13,6 +13,18 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://riztranslation.pages.dev/detail/59</loc>
+    <lastmod>2026-08-15T11:55:14.588Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://riztranslation.pages.dev/detail/58</loc>
+    <lastmod>2026-06-08T07:35:37.273Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://riztranslation.pages.dev/detail/57</loc>
     <lastmod>2026-05-28T06:27:46.442Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -305,6 +317,36 @@
     <lastmod>2024-02-22T22:23:39.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://riztranslation.pages.dev/view/40/168</loc>
+    <lastmod>2026-09-30T12:29:49.934Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://riztranslation.pages.dev/view/40/167</loc>
+    <lastmod>2026-09-29T10:26:17.985Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://riztranslation.pages.dev/view/40/166</loc>
+    <lastmod>2026-09-28T12:18:57.431Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://riztranslation.pages.dev/view/59/165</loc>
+    <lastmod>2026-08-15T11:48:20.540Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://riztranslation.pages.dev/view/58/164</loc>
+    <lastmod>2026-06-08T08:24:20.629Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://riztranslation.pages.dev/view/57/163</loc>
@@ -835,14 +877,14 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://riztranslation.pages.dev/view/39/40</loc>
-    <lastmod>2024-02-28T19:10:00.000Z</lastmod>
+    <loc>https://riztranslation.pages.dev/view/40/41</loc>
+    <lastmod>2026-03-24T10:34:26.519Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://riztranslation.pages.dev/view/40/41</loc>
-    <lastmod>2026-03-24T10:34:26.519Z</lastmod>
+    <loc>https://riztranslation.pages.dev/view/39/40</loc>
+    <lastmod>2024-02-28T19:10:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
