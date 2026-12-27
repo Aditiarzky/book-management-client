@@ -5,6 +5,7 @@ import DetailComponent from "./Component";
 import GuestLayout from "../layouts/GuestLayout";
 
 import { setMetaTags } from "@/utils/meta";
+import { bookSeo } from "@/lib/seo";
 
 /* ── Detail page skeleton ── */
 function DetailSkeleton() {
@@ -70,12 +71,7 @@ export default function Detail() {
 
   useEffect(() => {
     if (detailBook && !loadingBook) {
-      setMetaTags({
-        title: `Baca ${detailBook.judul} terbaru | Riztranslation`,
-        description: detailBook.synopsis || `Baca ${detailBook.judul} terbaru di website Riztranslation`,
-        image: detailBook.cover || 'https://i.imgur.com/uaZ4pwN.jpeg',
-        url: window.location.href,
-      });
+      setMetaTags({ ...bookSeo(detailBook), url: window.location.href });
     }
   }, [detailBook, loadingBook]);
 

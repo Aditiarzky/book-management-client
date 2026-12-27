@@ -5,9 +5,8 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "npm run sitemap && tsc -b && vite build ",
+        "build": "tsc -b && vite build ",
         "lint": "eslint .",
-        "sitemap": "node scripts/generate-sitemap.mjs",
         "preview": "vite preview"
     },
     "dependencies": {

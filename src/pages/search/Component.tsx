@@ -134,7 +134,7 @@ export default function SearchPage() {
         title: `Search ${debouncedFilters.searchQuery || debouncedFilters.creator || "Book"} | Riztranslation`,
         description: `Temukan buku seperti ${debouncedFilters.searchQuery || debouncedFilters.creator || "manga dan novel"} di Riztranslation.`,
         image: "https://i.imgur.com/uaZ4pwN.jpeg",
-        url: `https://riztranslation.rf.gd/search${params.toString() ? `?${params.toString()}` : ""}`,
+        url: `https://riztranslation.pages.dev/search${params.toString() ? `?${params.toString()}` : ""}`,
       });
     }
   }, [debouncedFilters, loading]);

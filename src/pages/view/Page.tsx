@@ -4,6 +4,7 @@ import GuestLayout from "../layouts/GuestLayout";
 import ViewComponent from "./Component";
 import { useParams } from "@tanstack/react-router";
 import { setMetaTags } from "@/utils/meta";
+import { chapterSeo } from "@/lib/seo";
 
 /* ── View page skeleton — mirrors the actual reader layout ── */
 function ViewSkeleton() {
@@ -85,12 +86,7 @@ export default function ViewCh() {
 
   useEffect(() => {
     if (viewChapter && !loading) {
-      setMetaTags({
-        title: `Baca Chapter ${viewChapter.chapter} - ${viewChapter.book.judul} | Riztranslation`,
-        description: viewChapter.book.synopsis || 'Baca chapter buku',
-        image: viewChapter.thumbnail || 'https://i.imgur.com/uaZ4pwN.jpeg',
-        url: window.location.href,
-      });
+      setMetaTags({ ...chapterSeo(viewChapter.book, viewChapter), url: window.location.href });
     }
   }, [viewChapter, loading]);
 
