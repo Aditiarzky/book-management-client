@@ -1,6 +1,4 @@
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
-import { User, Paperclip } from "lucide-react"
 import type { IBook } from "../types/core.types"
 
 interface BookCardProps {
@@ -26,51 +24,13 @@ export default function BookCard({ book, onClick }: BookCardProps) {
   
 
   return (
-    <Card
-      className="group cursor-pointer border-0 drop-shadow-md transition-all py-0 duration-200 hover:shadow-lg hover:scale-[1.02] w-full mx-auto"
-      onClick={onClick}
-      style={{
-        backgroundImage: `url(${book.cover || "/placeholder.svg?height=400&width=300"})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'top',
-      }}
-    >
-      <div className="bg-gradient-to-t from-gray-900 to-transparent rounded-lg py-3 flex flex-col justify-end group-hover:bg-black/70 transition-colors duration-200 h-64">
-        <CardContent className="px-4 flex flex-col gap-2">
-          <div>
-            <h3 className="font-semibold text-md text-white line-clamp-2 mb-2">
-              {book.judul}
-            </h3>
-            <div className="flex items-center gap-2 text-sm text-gray-200">
-              <User className="w-4 h-4" />
-              <span>{book.author}</span>
-            </div>
-          </div>
-          <div>
-            <div className="flex flex-wrap gap-1 mb-3">
-              {book.genres?.slice(0, 3).map((genre) => (
-                <Badge key={genre.id} variant="secondary" className="text-xs bg-white/20 text-white">
-                  {genre.nama}
-                </Badge>
-              ))}
-              {book.genres?.length > 3 && (
-                <Badge variant="secondary" className="text-xs bg-white/20 text-white">
-                  +{book.genres.length - 3}
-                </Badge>
-              )}
-            </div>
-          </div>
-        </CardContent>
-        <CardFooter className="px-4 items-start flex-col gap-2 pt-0 flex">
-          <div className="flex items-center justify-between w-full">
-            <Badge className={getStatusColor(book.status||'-')}>{book.status}</Badge>
-            <div className="flex items-center gap-1 text-xs text-gray-200">
-              <Paperclip className="w-3 h-3" />
-              <span>Total Ch: {book.chapters.length}</span>
-            </div>
-          </div>
-        </CardFooter>
-      </div>
-    </Card>
+    <button type="button" onClick={onClick} className="group flex h-full w-full cursor-pointer flex-col text-left">
+      <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-white/5">
+        <img src={book.cover || "/placeholder.svg"} alt={book.judul} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+        {book.status && <Badge className={`absolute left-2 top-2 ${getStatusColor(book.status)}`}>{book.status}</Badge>}
+      </span>
+      <span className="mt-2 h-10 line-clamp-2 text-sm font-semibold leading-5">{book.judul}</span>
+      <span className="mt-1 block h-4 truncate text-xs text-gray-500 dark:text-white/45">{book.author} · {book.chapters.length} chapter</span>
+    </button>
   )
 }

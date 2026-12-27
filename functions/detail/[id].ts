@@ -1,4 +1,6 @@
 import { bookSeo, chapterLabel, SITE_URL, type SeoBook, type SeoChapter } from '../../src/lib/seo';
+import { bookCardId } from '../../src/lib/ogKey';
+import { findCard } from '../../server/card';
 import { esc, isId, notFound, query, render, type Ctx } from '../../server/render';
 
 type Book = SeoBook & { chapters: SeoChapter[] };
@@ -22,6 +24,7 @@ export const onRequestGet = (ctx: Ctx) =>
 
     return {
       ...seo,
+      card: await findCard(bookCardId(book)),
       path,
       type: 'book' as const,
       jsonLd: {

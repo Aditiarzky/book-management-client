@@ -1,0 +1,99 @@
+diff a/src/components/Reading.tsx b/src/components/Reading.tsx	(rejected hunks)
+@@ -7,6 +9,47 @@ import { VIEW_PAGE } from "@/routes/constants";
+ interface Last { bookId: number; id: number; chapter: number; judul: string; cover: string; percent?: number }
+ const KEY = "r-lastRead";
+ 
++const RESUME = "r-resume"; // "idChapter:persen", dibaca sekali oleh halaman baca
++const DONE = 98; // ujung halaman jarang pas 100
++
++type Ch = { id: number; chapter: number; volume: number | null };
++const inOrder = (list: Ch[]) => [...list].sort((a, b) => (a.volume ?? 0) - (b.volume ?? 0) || a.chapter - b.chapter);
++
++/** Menentukan isi kartu: lanjutkan posisi, pindah ke chapter berikutnya, atau sudah mentok. */
++function resumeState(last: Last, chapters: Ch[]) {
++  const percent = last.percent ?? 0;
++  if (percent < DONE) return { id: last.id, percent, resume: percent, label: `Chapter ${last.chapter}, ${percent}% dibaca` };
++  const list = inOrder(chapters);
++  const i = list.findIndex((c) => c.id === last.id);
++  const next = i >= 0 ? list[i + 1] : undefined;
++  if (next) return { id: next.id, percent: 0, resume: 0, label: `Lanjut ke chapter ${next.chapter}` };
++  const label = i >= 0 ? `Sudah sampai yang terbaru (chapter ${last.chapter})` : `Chapter ${last.chapter} selesai`;
++  return { id: last.id, percent: 100, resume: 0, label };
++}
++
++/** Gulir ke posisi tersimpan; diulang selama gambar masih memanjangkan halaman. */
++function restoreScroll(percent: number, onDone: () => void) {
++  let lastMax = 0, stable = 0, ticks = 0;
++  const events = ["wheel", "touchstart", "keydown", "mousedown"];
++  const stop = () => {
++    window.clearInterval(timer);
++    events.forEach((e) => window.removeEventListener(e, finish));
++  };
++  const finish = () => { stop(); onDone(); };
++  const timer = window.setInterval(() => {
++    const end = document.getElementById("reader-end");
++    const max = end ? end.getBoundingClientRect().top + window.scrollY - window.innerHeight : 0;
++    if (max > 0) {
++      window.scrollTo(0, (percent / 100) * max);
++      stable = Math.abs(max - lastMax) < 2 ? stable + 1 : 0;
++      lastMax = max;
++    }
++    if (stable >= 8 || ++ticks >= 50) finish(); // diam ~2,4 dtk, atau maksimal 15 dtk
++  }, 300);
++  events.forEach((e) => window.addEventListener(e, finish, { passive: true }));
++  return stop;
++}
++
+ function readAll(): Last[] {
+   try {
+     const v = JSON.parse(localStorage.getItem(KEY) || "[]");
+@@ -14,9 +57,10 @@ function readAll(): Last[] {
+   } catch { return []; }
+ }
+ 
+-function ResumeCard({ to, cover, label, title, percent, className = "" }: { to: { bookId: number; id: number }; cover: string; label: string; title: string; percent?: number; className?: string }) {
++function ResumeCard({ to, cover, label, title, percent, resume = 0, className = "" }: { to: { bookId: number; id: number }; cover: string; label: string; title: string; percent?: number; resume?: number; className?: string }) {
+   return (
+     <Link to={VIEW_PAGE} params={{ bookId: String(to.bookId), id: String(to.id) }}
++      onClick={() => sessionStorage.setItem(RESUME, `${to.id}:${resume}`)}
+       className={`group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-gray-100 p-2.5 hover:border-gray-300 dark:border-white/10 dark:hover:border-white/25 ${className}`}>
+       <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20 dark:opacity-30" />
+       <span className="absolute inset-0 bg-gradient-to-r from-white/70 to-white/90 dark:from-gray-950/70 dark:to-gray-950/90" />
+@@ -46,7 +90,10 @@ export function ReadTracker({ chapter }: { chapter: { id: number; bookId: number
+       const next = [{ id, bookId, chapter: num, judul: book.judul, cover: book.cover, percent: best }, ...readAll().filter((r) => r.bookId !== bookId)];
+       try { localStorage.setItem(KEY, JSON.stringify(next.slice(0, 6))); } catch { /* penyimpanan penuh/diblokir */ }
+     };
++    const [resumeId, resumeAt] = (sessionStorage.getItem(RESUME) ?? "").split(":").map(Number);
++    let restoring = resumeId === id && resumeAt > 0;
+     const update = () => {
++      if (restoring) return;
+       // Dihitung sampai akhir isi chapter, komentar tidak ikut.
+       const end = document.getElementById("reader-end");
+       if (!end) return;
+@@ -78,7 +141,7 @@ export function ContinueReading() {
+       <h2 className="mb-3 text-lg font-semibold">Lanjutkan membaca</h2>
+       <div className="flex gap-4 overflow-x-auto pb-2">
+         {items.map((r) => (
+-          <ResumeCard key={r.bookId} to={r} cover={r.cover} title={r.judul} label={`Chapter ${r.chapter} · ${r.percent ?? 0}% dibaca`} percent={r.percent} className="w-72 shrink-0" />
++          <HomeItem key={r.bookId} last={r} />
+         ))}
+       </div>
+     </section>
+@@ -87,12 +150,12 @@ export function ContinueReading() {
+ 
+ /** Tombol utama di halaman detail: lanjutkan, atau mulai dari chapter pertama. */
+ export function StartReading({ bookId, cover, chapters }: { bookId: number; cover: string; chapters: { id: number; chapter: number; volume: number | null }[] }) {
+-  const first = [...chapters].sort((a, b) => (a.volume ?? 0) - (b.volume ?? 0) || a.chapter - b.chapter)[0];
+   const last = readAll().find((r) => r.bookId === bookId && chapters.some((c) => c.id === r.id));
+-  const target = last ?? first;
+-  if (!target) return null;
++  const first = inOrder(chapters)[0];
++  if (!first) return null;
++  const state = last ? resumeState(last, chapters) : { id: first.id, percent: 0, resume: 0, label: `Chapter ${first.chapter}` };
+   return (
+-    <ResumeCard to={{ bookId, id: target.id }} cover={cover} className="mb-4"
+-      title={last ? "Lanjutkan membaca" : "Mulai dari awal"} label={last ? `Chapter ${target.chapter} · ${last.percent ?? 0}% dibaca` : `Chapter ${target.chapter}`} percent={last?.percent} />
++    <ResumeCard to={{ bookId, id: state.id }} cover={cover} className="mb-4" title={last ? "Lanjutkan membaca" : "Mulai dari awal"}
++      label={state.label} percent={state.percent} resume={state.resume} />
+   );
+ }

@@ -476,28 +476,6 @@ const ChapterDrawer = ({
   </>
 );
 
-// ── ReadingProgressLine ────────────────────────────────────────────────────────
-
-const ReadingProgressLine = () => {
-  const [p, setP] = useState(0);
-  useEffect(() => {
-    const fn = () => {
-      const el = document.documentElement;
-      setP((el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100);
-    };
-    window.addEventListener("scroll", fn, { passive: true });
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
-  return (
-    <div className="h-0.5 bg-gray-100 dark:bg-transparent">
-      <div
-        className="h-full bg-red-500 transition-[width] duration-75"
-        style={{ width: `${p}%` }}
-      />
-    </div>
-  );
-};
-
 // ── Voice Panel (bottom-sheet on mobile, dropdown on desktop) ─────────────────
 
 const RATES = [
@@ -896,7 +874,6 @@ const ReaderTopBar = ({
         </div>
       </div>
     </div>
-    <ReadingProgressLine />
   </header>
 );
 
@@ -1128,7 +1105,7 @@ export default function ViewComponent({
     "chapter",
     sorted.map((chapter) => chapter.id),
   );
-  const { count: chapterVisitCount } = useVisitCounter(
+  const { count: chapterVisitCount, isLoading: chapterVisitLoading } = useVisitCounter(
     "chapter",
     viewChapter?.id,
     Boolean(viewChapter?.id),
@@ -1337,6 +1314,7 @@ export default function ViewComponent({
           </>
         )}
 
+        <div id="reader-end" />
         {/* End of chapter nav */}
         <div className="max-w-xl mx-auto px-4 mt-14">
           <div className="h-px bg-gradient-to-r from-transparent via-gray-200 dark:via-white/8 to-transparent mb-8" />
@@ -1402,6 +1380,7 @@ export default function ViewComponent({
               targetId={viewChapter.id}
               variant="chapter"
               visitCount={chapterVisitCount}
+              visitCountLoading={chapterVisitLoading}
             />
           </div>
         </div>

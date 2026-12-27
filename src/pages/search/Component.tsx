@@ -15,14 +15,13 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useDebounce } from "use-debounce";
 import { setMetaTags } from "@/utils/meta";
+import { motion, useReducedMotion } from "framer-motion";
 
 const BookCardSkeleton = () => (
-  <div className="bg-white rounded-lg shadow-md overflow-hidden animate-pulse">
-    <div className="h-64 bg-gray-200"></div>
-    <div className="p-4">
-      <div className="h-4 bg-gray-200 rounded mb-2"></div>
-      <div className="h-3 bg-gray-200 rounded w-3/4"></div>
-    </div>
+  <div className="flex h-full flex-col animate-pulse">
+    <div className="aspect-[2/3] w-full rounded-lg bg-gray-200 dark:bg-white/8"></div>
+    <div className="mt-2 h-10 rounded bg-gray-200 dark:bg-white/8"></div>
+    <div className="mt-1 h-4 w-3/4 rounded bg-gray-200 dark:bg-white/8"></div>
   </div>
 );
 
@@ -82,6 +81,7 @@ const InitialSearchState = () => (
 );
 
 export default function SearchPage() {
+  const reduceMotion = useReducedMotion();
   const search = useSearch({ from: "/search" });
   const [hasSearched, setHasSearched] = useState(
     !!(search.query || search.creator || search.genre),
@@ -177,18 +177,28 @@ export default function SearchPage() {
 
               {results.length > 0 ? (
                 <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-                    {results.map((book) => (
-                      <BookCard
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-3 gap-y-6">
+                    {results.map((book, index) => (
+                      <motion.div
                         key={book.id}
-                        book={book}
-                        onClick={() => navigate({ to: `/detail/${book.id}` })}
-                      />
+                        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.38,
+                          delay: reduceMotion ? 0 : Math.min(index * 0.05, 0.5),
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      >
+                        <BookCard
+                          book={book}
+                          onClick={() => navigate({ to: `/detail/${book.id}` })}
+                        />
+                      </motion.div>
                     ))}
                   </div>
 
                   {isLoadingNextSearch && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 mt-6">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-3 gap-y-6 mt-6">
                       {Array.from({ length: 5 }).map((_, i) => (
                         <BookCardSkeleton key={`skeleton-${i}`} />
                       ))}
@@ -205,7 +215,7 @@ export default function SearchPage() {
                         {isLoadingNextSearch ? (
                           <Loader className="h-4 w-4 animate-spin" />
                         ) : (
-                          "Load More"
+                          "Muat lebih banyak"
                         )}
                       </Button>
                     </div>

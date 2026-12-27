@@ -1,0 +1,335 @@
+diff --git a/src/components/BookCard.tsx b/src/components/BookCard.tsx
+index 69b2bdd..e31182d 100644
+--- a/src/components/BookCard.tsx
++++ b/src/components/BookCard.tsx
+@@ -1,6 +1,4 @@
+ import { Badge } from "@/components/ui/badge"
+-import { Card, CardContent, CardFooter } from "@/components/ui/card"
+-import { User, Paperclip } from "lucide-react"
+ import type { IBook } from "../types/core.types"
+ 
+ interface BookCardProps {
+@@ -26,51 +24,13 @@ export default function BookCard({ book, onClick }: BookCardProps) {
+   
+ 
+   return (
+-    <Card
+-      className="group cursor-pointer border-0 drop-shadow-md transition-all py-0 duration-200 hover:shadow-lg hover:scale-[1.02] w-full mx-auto"
+-      onClick={onClick}
+-      style={{
+-        backgroundImage: `url(${book.cover || "/placeholder.svg?height=400&width=300"})`,
+-        backgroundSize: 'cover',
+-        backgroundPosition: 'top',
+-      }}
+-    >
+-      <div className="bg-gradient-to-t from-gray-900 to-transparent rounded-lg py-3 flex flex-col justify-end group-hover:bg-black/70 transition-colors duration-200 h-64">
+-        <CardContent className="px-4 flex flex-col gap-2">
+-          <div>
+-            <h3 className="font-semibold text-md text-white line-clamp-2 mb-2">
+-              {book.judul}
+-            </h3>
+-            <div className="flex items-center gap-2 text-sm text-gray-200">
+-              <User className="w-4 h-4" />
+-              <span>{book.author}</span>
+-            </div>
+-          </div>
+-          <div>
+-            <div className="flex flex-wrap gap-1 mb-3">
+-              {book.genres?.slice(0, 3).map((genre) => (
+-                <Badge key={genre.id} variant="secondary" className="text-xs bg-white/20 text-white">
+-                  {genre.nama}
+-                </Badge>
+-              ))}
+-              {book.genres?.length > 3 && (
+-                <Badge variant="secondary" className="text-xs bg-white/20 text-white">
+-                  +{book.genres.length - 3}
+-                </Badge>
+-              )}
+-            </div>
+-          </div>
+-        </CardContent>
+-        <CardFooter className="px-4 items-start flex-col gap-2 pt-0 flex">
+-          <div className="flex items-center justify-between w-full">
+-            <Badge className={getStatusColor(book.status||'-')}>{book.status}</Badge>
+-            <div className="flex items-center gap-1 text-xs text-gray-200">
+-              <Paperclip className="w-3 h-3" />
+-              <span>Total Ch: {book.chapters.length}</span>
+-            </div>
+-          </div>
+-        </CardFooter>
+-      </div>
+-    </Card>
++    <button type="button" onClick={onClick} className="group w-full cursor-pointer text-left">
++      <span className="relative block aspect-[2/3] overflow-hidden rounded-2xl bg-gray-100 dark:bg-white/5">
++        <img src={book.cover || "/placeholder.svg"} alt={book.judul} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
++        {book.status && <Badge className={`absolute left-2 top-2 ${getStatusColor(book.status)}`}>{book.status}</Badge>}
++      </span>
++      <span className="mt-2 line-clamp-2 text-sm font-semibold leading-snug">{book.judul}</span>
++      <span className="block truncate text-xs text-gray-500">{book.author} · {book.chapters.length} chapter</span>
++    </button>
+   )
+ }
+\ No newline at end of file
+diff --git a/src/components/Card.tsx b/src/components/Card.tsx
+index 6e921e7..e43263a 100644
+--- a/src/components/Card.tsx
++++ b/src/components/Card.tsx
+@@ -1,6 +1,6 @@
+ import { Link } from "@tanstack/react-router";
+ import { Swiper, SwiperSlide } from "swiper/react";
+-import { Autoplay, FreeMode } from "swiper/modules";
++import { FreeMode } from "swiper/modules";
+ import "swiper/css";
+ import type { IBook, IMeta } from "../types/core.types";
+ import { DETAIL_PAGE } from "../routes/constants";
+@@ -12,8 +12,8 @@ import { slugify } from "@/utils/format";
+    SKELETON
+ ───────────────────────────────────────────── */
+ const BookSkeleton = () => (
+-  <div className="animate-pulse shrink-0 w-32">
+-    <div className="h-44 w-32 rounded-2xl bg-gray-200 dark:bg-white/8 mb-2" />
++  <div className="animate-pulse shrink-0 w-36">
++    <div className="h-52 w-36 rounded-2xl bg-gray-200 dark:bg-white/8 mb-2" />
+     <div className="h-3 w-20 bg-gray-200 dark:bg-white/8 rounded-md mb-1.5" />
+     <div className="h-2.5 w-12 bg-gray-200 dark:bg-white/8 rounded-md" />
+   </div>
+@@ -27,9 +27,9 @@ const BookCard = ({ book }: { book: IBook }) => (
+     to={DETAIL_PAGE}
+     params={{ id: `${book.id}` }}
+     search={{ title: slugify(book.judul) }}
+-    className="block group shrink-0 w-32"
++    className="block group shrink-0 w-36"
+   >
+-    <div className="relative h-44 w-32 rounded-2xl overflow-hidden mb-2 shadow-md">
++    <div className="relative h-52 w-36 rounded-2xl overflow-hidden mb-2">
+       {/* Cover image */}
+       <img
+         loading="lazy"
+@@ -37,16 +37,6 @@ const BookCard = ({ book }: { book: IBook }) => (
+         alt={book.judul}
+         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+       />
+-      {/* Bottom gradient */}
+-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+-
+-      {/* Type badge */}
+-      {book.type && (
+-        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-sm text-white text-[10px] font-semibold uppercase tracking-wide">
+-          {book.type}
+-        </span>
+-      )}
+-
+       {/* Status dot */}
+       {book.status && (
+         <span
+@@ -63,13 +53,9 @@ const BookCard = ({ book }: { book: IBook }) => (
+         />
+       )}
+ 
+-      {/* Title at bottom */}
+-      <div className="absolute bottom-0 left-0 right-0 p-2">
+-        <p className="text-white text-[11px] font-semibold line-clamp-2 leading-tight">
+-          {book.judul}
+-        </p>
+-      </div>
+     </div>
++    <p className="line-clamp-2 text-sm font-semibold leading-snug">{book.judul}</p>
++    {book.type && <p className="text-xs text-gray-500">{book.type}</p>}
+   </Link>
+ );
+ 
+@@ -86,7 +72,7 @@ const LoadMoreSlide = ({
+   <button
+     onClick={onClick}
+     disabled={loading}
+-    className="flex flex-col items-center justify-center gap-2 h-44 w-28 rounded-2xl border-2 border-dashed border-gray-200 dark:border-white/10 text-gray-400 dark:text-white/25 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-500 dark:hover:text-white/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
++    className="flex flex-col items-center justify-center gap-2 h-52 w-28 rounded-2xl border-2 border-dashed border-gray-200 dark:border-white/10 text-gray-400 dark:text-white/25 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-500 dark:hover:text-white/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+   >
+     {loading ? (
+       <Loader className="h-5 w-5 animate-spin" />
+@@ -147,15 +133,10 @@ export const KontenCard = ({
+   return (
+     <div className="w-full">
+       <Swiper
+-        modules={[FreeMode, Autoplay]}
++        modules={[FreeMode]}
+         spaceBetween={12}
+         slidesPerView="auto"
+         freeMode={{ enabled: true, momentum: true, momentumRatio: 0.6 }}
+-        autoplay={{
+-          delay: 3000,
+-          disableOnInteraction: true,
+-          pauseOnMouseEnter: true,
+-        }}
+         grabCursor
+         className="w-full"
+       >
+diff --git a/src/components/Reading.tsx b/src/components/Reading.tsx
+index 439a6d6..4979b52 100644
+--- a/src/components/Reading.tsx
++++ b/src/components/Reading.tsx
+@@ -1,3 +1,4 @@
++import { Play } from "lucide-react";
+ import { useEffect, useState } from "react";
+ import { Link } from "@tanstack/react-router";
+ import { VIEW_PAGE } from "@/routes/constants";
+@@ -13,6 +14,24 @@ function readAll(): Last[] {
+   } catch { return []; }
+ }
+ 
++function ResumeCard({ to, cover, label, title, className = "" }: { to: { bookId: number; id: number }; cover: string; label: string; title: string; className?: string }) {
++  return (
++    <Link to={VIEW_PAGE} params={{ bookId: String(to.bookId), id: String(to.id) }}
++      className={`group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-gray-100 p-2.5 hover:border-gray-300 dark:border-white/10 dark:hover:border-white/25 ${className}`}>
++      <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20 dark:opacity-30" />
++      <span className="absolute inset-0 bg-gradient-to-r from-white/70 to-white/90 dark:from-gray-950/70 dark:to-gray-950/90" />
++      <img src={cover} alt="" className="relative h-20 w-14 shrink-0 rounded-xl object-cover shadow-sm" />
++      <span className="relative min-w-0 flex-1">
++        <span className="line-clamp-2 text-sm font-semibold text-gray-800 dark:text-white/85">{title}</span>
++        <span className="text-xs text-gray-500 dark:text-white/50">{label}</span>
++      </span>
++      <span className="relative mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gray-900 text-white transition-colors group-hover:bg-red-500 dark:bg-white dark:text-gray-900 dark:group-hover:text-white">
++        <Play className="h-4 w-4 fill-current" />
++      </span>
++    </Link>
++  );
++}
++
+ /** Dipasang di halaman baca: simpan chapter + garis progres di atas layar. */
+ export function ReadTracker({ chapter }: { chapter: { id: number; bookId: number; chapter: number; book?: { judul: string; cover: string } | null } }) {
+   const [progress, setProgress] = useState(0);
+@@ -45,13 +64,7 @@ export function ContinueReading() {
+       <h2 className="mb-3 text-lg font-semibold">Lanjutkan membaca</h2>
+       <div className="flex gap-4 overflow-x-auto pb-2">
+         {items.map((r) => (
+-          <Link key={r.bookId} to={VIEW_PAGE} params={{ bookId: String(r.bookId), id: String(r.id) }} className="flex w-60 shrink-0 items-center gap-3">
+-            <img src={r.cover} alt="" className="h-20 w-14 rounded-md object-cover" />
+-            <span className="min-w-0">
+-              <span className="line-clamp-2 text-sm font-medium">{r.judul}</span>
+-              <span className="text-xs text-gray-500">Chapter {r.chapter}</span>
+-            </span>
+-          </Link>
++          <ResumeCard key={r.bookId} to={r} cover={r.cover} title={r.judul} label={`Chapter ${r.chapter}`} className="w-72 shrink-0" />
+         ))}
+       </div>
+     </section>
+@@ -59,14 +72,13 @@ export function ContinueReading() {
+ }
+ 
+ /** Tombol utama di halaman detail: lanjutkan, atau mulai dari chapter pertama. */
+-export function StartReading({ bookId, chapters }: { bookId: number; chapters: { id: number; chapter: number; volume: number | null }[] }) {
++export function StartReading({ bookId, cover, chapters }: { bookId: number; cover: string; chapters: { id: number; chapter: number; volume: number | null }[] }) {
+   const first = [...chapters].sort((a, b) => (a.volume ?? 0) - (b.volume ?? 0) || a.chapter - b.chapter)[0];
+   const last = readAll().find((r) => r.bookId === bookId && chapters.some((c) => c.id === r.id));
+   const target = last ?? first;
+   if (!target) return null;
+   return (
+-    <Link to={VIEW_PAGE} params={{ bookId: String(bookId), id: String(target.id) }} className="mb-4 block rounded-lg bg-red-500 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-red-600 sm:w-fit">
+-      {last ? `Lanjutkan chapter ${last.chapter}` : "Mulai baca"}
+-    </Link>
++    <ResumeCard to={{ bookId, id: target.id }} cover={cover} className="mb-4"
++      title={last ? "Lanjutkan membaca" : "Mulai dari awal"} label={`Chapter ${target.chapter}`} />
+   );
+ }
+diff --git a/src/pages/detail/Component.tsx b/src/pages/detail/Component.tsx
+index 2158716..b58a8b4 100644
+--- a/src/pages/detail/Component.tsx
++++ b/src/pages/detail/Component.tsx
+@@ -461,7 +461,7 @@ function NavDetail({ book }: DetailInterface) {
+           ))}
+         </div>
+       </div>
+-      {tab === "chapters" && book && <StartReading bookId={book.id} chapters={book.chapters} />}
++      {tab === "chapters" && book && <StartReading bookId={book.id} cover={book.cover} chapters={book.chapters} />}
+       {tab === "chapters" &&
+         (book ? (
+           <ChapterList book={book} />
+@@ -504,38 +504,20 @@ export default function DetailComponent({ book }: DetailInterface) {
+         <section className="mb-2">
+           {book ? (
+             <>
+-              <div
+-                className="relative h-44 w-full rounded-b-3xl overflow-hidden -mx-4 px-4"
+-                style={{ width: "calc(100% + 2rem)" }}
+-              >
+-                <div
+-                  className="absolute inset-0 bg-cover bg-center scale-110"
+-                  style={{
+-                    backgroundImage: `url(${book.cover || "/placeholder-cover.jpg"})`,
+-                  }}
++              <div className="relative mt-3 overflow-hidden rounded-3xl border border-gray-100 p-4 dark:border-white/10 sm:p-6">
++                <img src={book.cover || "/placeholder-cover.jpg"} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-25 blur-xl" />
++                <div className="relative flex flex-col gap-4 sm:flex-row sm:gap-6">
++                <img
++                  src={book.cover || "/placeholder-cover.jpg"}
++                  alt={book.judul || "Cover"}
++                  className="mx-auto h-60 w-40 shrink-0 rounded-2xl object-cover shadow-xl sm:mx-0"
+                 />
+-                <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-white dark:to-gray-950" />
+-              </div>
+-
+-              <div className="relative flex flex-col items-center -mt-28 z-10">
+-                <div className="relative">
+-                  <img
+-                    src={book.cover || "/placeholder-cover.jpg"}
+-                    alt={book.judul || "Cover"}
+-                    className="w-36 h-52 object-cover rounded-2xl shadow-2xl ring-2 ring-white dark:ring-gray-950"
+-                  />
+-                  {book.type && (
+-                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gray-900 text-white text-xs font-semibold whitespace-nowrap shadow-lg">
+-                      {book.type}
+-                    </span>
+-                  )}
+-                </div>
+-
+-                <div className="text-center mt-5 px-4">
+-                  <h1 className="text-xl font-bold text-gray-900 dark:text-white leading-tight mb-1">
++                <div className="min-w-0 flex-1 text-center sm:text-left">
++                  {book.type && <p className="mb-1 text-sm text-gray-500 dark:text-white/50">{book.type}</p>}
++                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white leading-tight mb-3">
+                     {book.judul || "Unknown Title"}
+                   </h1>
+-                  <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
++                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-3">
+                     {book.author ? (
+                       <SearchPill
+                         search={{
+@@ -560,7 +542,7 @@ export default function DetailComponent({ book }: DetailInterface) {
+                       </span>
+                     )}
+                   </div>
+-                  <div className="flex flex-wrap items-center justify-center gap-2 mt-3 mb-4">
++                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3 mb-4">
+                     <StatusBadge status={book.status || "unknown"} />
+                     {(book.genres || []).slice(0, 3).map((g) => (
+                       <SearchPill
+@@ -592,6 +574,7 @@ export default function DetailComponent({ book }: DetailInterface) {
+                   />
+                 </div>
+               </div>
++              </div>
+             </>
+           ) : (
+             <EmptyState
+diff --git a/src/pages/search/Component.tsx b/src/pages/search/Component.tsx
+index e95f5d5..42f43d2 100644
+--- a/src/pages/search/Component.tsx
++++ b/src/pages/search/Component.tsx
+@@ -177,7 +177,7 @@ export default function SearchPage() {
+ 
+               {results.length > 0 ? (
+                 <>
+-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
++                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-3 gap-y-6">
+                     {results.map((book) => (
+                       <BookCard
+                         key={book.id}
+@@ -188,7 +188,7 @@ export default function SearchPage() {
+                   </div>
+ 
+                   {isLoadingNextSearch && (
+-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 mt-6">
++                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-3 gap-y-6 mt-6">
+                       {Array.from({ length: 5 }).map((_, i) => (
+                         <BookCardSkeleton key={`skeleton-${i}`} />
+                       ))}

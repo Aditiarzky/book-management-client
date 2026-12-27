@@ -21,6 +21,7 @@ interface ChapterMixBook {
   nama?: string;
   tipe: string | null;
   visitCount?: number;
+  visitCountLoading?: boolean;
 }
 
 interface ChProps {
@@ -33,6 +34,7 @@ interface ChProps {
   nama?: string;
   type?: number;
   visitCount?: number;
+  visitCountLoading?: boolean;
 }
 
 /* ─────────────────────────────────────────────
@@ -62,6 +64,7 @@ export const Ch = ({
   id,
   type,
   visitCount = 0,
+  visitCountLoading = false,
 }: ChProps) => {
   const date = getSmartDate(created_at);
   const chapterLabel = `Ch ${chapter}${volume ? ` · Vol ${volume}` : ""}`;
@@ -96,7 +99,11 @@ export const Ch = ({
               <p className="text-white/50 text-[9px]">{date}</p>
               <p className="inline-flex items-center gap-1 text-white/70 text-[9px]">
                 <Eye className="h-2.5 w-2.5" />
-                <span className="pt-0.5">{formatVisitCount(visitCount)}</span>
+                {visitCountLoading ? (
+                  <span className="h-2 w-8 animate-pulse rounded-md bg-white/20" />
+                ) : (
+                  <span className="pt-0.5">{formatVisitCount(visitCount)}</span>
+                )}
               </p>
             </div>
           </div>
@@ -142,6 +149,7 @@ const NewCh = ({
   id,
   bookId,
   visitCount = 0,
+  visitCountLoading = false,
 }: ChapterMixBook) => {
   const date = getSmartDate(created_at);
   const chapterLabel = `Ch ${chapter}${volume ? ` · Vol ${volume}` : ""}`;
@@ -202,7 +210,11 @@ const NewCh = ({
         <div className="flex items-center justify-between mt-1">
           <div className="flex items-center gap-1 text-gray-400 dark:text-white/30">
             <Eye className="h-3 w-3" />
-            <span className="text-[10px]">{formatVisitCount(visitCount)}</span>
+            {visitCountLoading ? (
+              <span className="h-2.5 w-8 animate-pulse rounded-md bg-gray-200 dark:bg-white/8" />
+            ) : (
+              <span className="text-[10px]">{formatVisitCount(visitCount)}</span>
+            )}
           </div>
           <div className="flex items-center gap-1.5">
             {isNew && (

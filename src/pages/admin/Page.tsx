@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { createBookCard, createChapterCard } from "@/utils/ogUpload";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "sonner";
@@ -134,6 +135,15 @@ export default function AdminPage() {
   }
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
+  /* ── Kartu embed: dibuat setelah simpan, tidak menghalangi form ── */
+  const makeCard = (job: Promise<void>) => {
+    toast.promise(job, {
+      loading: "Membuat kartu embed...",
+      success: "Kartu embed tersimpan",
+      error: (e) => `Kartu embed gagal: ${e instanceof Error ? e.message : e}`,
+    });
+  };
+
   /* ── Book handlers ── */
   const handleAddBook = () => { setEditingBook(null); setShowBookForm(true); };
   const handleEditBook = (book: IBook) => { setEditingBook(book); setShowBookForm(true); };
@@ -142,6 +152,7 @@ export default function AdminPage() {
     try {
       if (editingBook) await editBook(editingBook.id, data);
       else await addBook(data);
+      makeCard(createBookCard({ ...editingBook, ...data }));
       await queryClient.invalidateQueries({ queryKey: ["admin-books"] });
       toast.success(editingBook ? "Buku berhasil diupdate" : "Buku berhasil ditambahkan");
       setShowBookForm(false);
@@ -174,6 +185,7 @@ export default function AdminPage() {
     try {
       if (editingChapter) await editChapter(editingChapter.id, data);
       else await addChapter(data);
+      makeCard(createChapterCard({ ...editingChapter, ...data }));
       await queryClient.invalidateQueries({ queryKey: ["admin-chapters"] });
       toast.success(editingChapter ? "Chapter berhasil diupdate" : "Chapter berhasil ditambahkan");
       setShowChapterForm(false);

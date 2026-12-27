@@ -1,12 +1,11 @@
+import { ContinueReading } from "@/components/Reading";
 import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  BookOpenText,
-  Facebook,
   AlertCircle,
   RefreshCw,
   Loader,
   ChevronDown,
-  Library,
 } from "lucide-react";
 import type { IChapter } from "../../types/core.types";
 import { KontenCard } from "../../components/Card";
@@ -21,15 +20,15 @@ import { useVisitCounts } from "../../hooks/useVisitCounts";
    SKELETON
 ───────────────────────────────────────────── */
 const ChapterCardSkeleton = () => (
-  <div className="flex gap-3 p-2.5 rounded-2xl bg-white dark:bg-white/3 border border-gray-100 dark:border-white/5 animate-pulse">
-    <div className="w-24 h-32 rounded-xl bg-gray-200 dark:bg-white/8 shrink-0" />
-    <div className="flex-1 py-0.5 flex flex-col justify-between">
-      <div className="space-y-1.5">
-        <div className="h-2.5 w-12 bg-gray-200 dark:bg-white/8 rounded-md" />
-        <div className="h-3.5 w-full bg-gray-200 dark:bg-white/8 rounded-md" />
-        <div className="h-3.5 w-3/4 bg-gray-200 dark:bg-white/8 rounded-md" />
+  <div className="flex animate-pulse gap-3 rounded-lg border border-gray-200/80 bg-white p-3 dark:border-white/10 dark:bg-white/[0.03]">
+    <div className="h-28 w-20 shrink-0 rounded-md bg-gray-200 sm:h-32 sm:w-24 dark:bg-white/8" />
+    <div className="flex flex-1 flex-col justify-between py-1">
+      <div className="space-y-2">
+        <div className="h-3 w-14 rounded-md bg-gray-200 dark:bg-white/8" />
+        <div className="h-4 w-full rounded-md bg-gray-300 dark:bg-white/10" />
+        <div className="h-3 w-3/4 rounded-md bg-gray-100 dark:bg-white/5" />
       </div>
-      <div className="h-2.5 w-20 bg-gray-200 dark:bg-white/8 rounded-md" />
+      <div className="h-3 w-20 rounded-md bg-gray-100 dark:bg-white/5" />
     </div>
   </div>
 );
@@ -106,33 +105,137 @@ const GenreFilter = ({
   </div>
 );
 
-/* ─────────────────────────────────────────────
-   FACEBOOK EMBED
-───────────────────────────────────────────── */
-const FbPage = () => (
-  <div className="flex flex-col md:flex-row gap-4 justify-center items-center overflow-x-auto py-2">
-    {[
-      "https://www.facebook.com/riztranslation",
-      "https://www.facebook.com/riztranslations",
-    ].map((href) => (
-      <div
-        key={href}
-        className="rounded-2xl overflow-hidden border border-gray-100 dark:border-white/5 shrink-0 shadow-sm"
-      >
-        <iframe
-          src={`https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(href)}&tabs=timeline&width=340&height=480&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true`}
-          width="340"
-          height="480"
-          style={{ border: "none", overflow: "hidden", display: "block" }}
-          scrolling="no"
-          frameBorder="0"
-          allowFullScreen
-          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-        />
-      </div>
-    ))}
-  </div>
-);
+// /* ─────────────────────────────────────────────
+//    FACEBOOK EMBED (POSTINGAN TERBARU)
+// ───────────────────────────────────────────── */
+// const FB_PAGES = [
+//   {
+//     name: "Riztranslation",
+//     handle: "@riztranslation",
+//     slug: "riztranslation",
+//   },
+//   {
+//     name: "Riztranslation (Backup)",
+//     handle: "@riztranslations",
+//     slug: "riztranslations",
+//   },
+// ];
+
+// const getFbPageUrl = (slug: string) =>
+//   ["https:/", "facebook.com", slug].join("/");
+
+// const getFbEmbedUrl = (slug: string, width: number) => {
+//   const safeWidth = Math.min(500, Math.max(250, Math.round(width)));
+//   const params = new URLSearchParams({
+//     href: getFbPageUrl(slug),
+//     tabs: "timeline",
+//     width: String(safeWidth),
+//     height: "360",
+//     small_header: "true",
+//     adapt_container_width: "true",
+//     hide_cover: "true",
+//     show_facepile: "false",
+//   });
+
+//   const base = ["https:/", "facebook.com", "plugins", "page.php"].join("/");
+//   return base + "?" + params.toString();
+// };
+
+// const FbCard = ({ page }: { page: (typeof FB_PAGES)[number] }) => {
+//   const boxRef = useRef<HTMLDivElement>(null);
+//   const [boxWidth, setBoxWidth] = useState(340);
+//   const [isReady, setIsReady] = useState(false);
+
+//   useEffect(() => {
+//     const el = boxRef.current;
+//     if (!el) return;
+
+//     const updateWidth = () => {
+//       const next = Math.floor(el.clientWidth);
+//       if (next > 0) setBoxWidth(next);
+//     };
+
+//     updateWidth();
+//     const ro = new ResizeObserver(updateWidth);
+//     ro.observe(el);
+//     return () => ro.disconnect();
+//   }, []);
+
+//   const pageUrl = getFbPageUrl(page.slug);
+
+//   return (
+//     <div className="flex w-full max-w-[340px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white bg-clip-padding shadow-sm dark:border-gray-800 dark:bg-gray-900">
+//       {/* Header Kartu & Tombol Fallback */}
+//       <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/80 px-3.5 py-2.5 dark:border-gray-800 dark:bg-gray-900">
+//         <div className="min-w-0">
+//           <p className="truncate text-xs font-semibold text-gray-800 dark:text-gray-100">
+//             {page.name}
+//           </p>
+//           <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">
+//             {page.handle}
+//           </p>
+//         </div>
+//         <a
+//           href={pageUrl}
+//           target="_blank"
+//           rel="noopener noreferrer"
+//           className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-blue-700"
+//         >
+//           Lihat Semua
+//           <ExternalLink className="h-3 w-3" />
+//         </a>
+//       </div>
+
+//       {/* Area Iframe Ringkas + Sudut Bawah Rounded */}
+//       <div
+//         ref={boxRef}
+//         className="relative h-[360px] w-full overflow-hidden rounded-b-2xl bg-gray-100 dark:bg-gray-950"
+//       >
+//         {!isReady && (
+//           <div className="absolute inset-0 flex animate-pulse flex-col justify-between p-4">
+//             <div className="flex items-center gap-2.5">
+//               <div className="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800" />
+//               <div className="space-y-1.5">
+//                 <div className="h-2.5 w-28 rounded bg-gray-200 dark:bg-gray-800" />
+//                 <div className="h-2 w-16 rounded bg-gray-200 dark:bg-gray-800" />
+//               </div>
+//             </div>
+//             <div className="space-y-2">
+//               <div className="h-2.5 w-full rounded bg-gray-200 dark:bg-gray-800" />
+//               <div className="h-2.5 w-4/5 rounded bg-gray-200 dark:bg-gray-800" />
+//               <div className="h-32 w-full rounded-xl bg-gray-200 dark:bg-gray-800" />
+//             </div>
+//             <div className="h-2.5 w-1/3 rounded bg-gray-200 dark:bg-gray-800" />
+//           </div>
+//         )}
+
+//         <iframe
+//           key={boxWidth}
+//           title={`Postingan Terbaru ${page.name}`}
+//           src={getFbEmbedUrl(page.slug, boxWidth)}
+//           width={boxWidth}
+//           height="360"
+//           loading="lazy"
+//           onLoad={() => setIsReady(true)}
+//           className={`block h-full w-full rounded-b-2xl border-0 transition-opacity duration-300 ${
+//             isReady ? "opacity-100" : "opacity-0"
+//           }`}
+//           scrolling="yes"
+//           allowFullScreen
+//           allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+//         />
+//       </div>
+//     </div>
+//   );
+// };
+
+// const FbPage = () => (
+//   <div className="grid grid-cols-1 justify-items-center gap-5 md:grid-cols-2 md:justify-items-stretch lg:mx-auto lg:max-w-3xl">
+//     {FB_PAGES.map((page) => (
+//       <FbCard key={page.slug} page={page} />
+//     ))}
+//   </div>
+// );
 
 /* ─────────────────────────────────────────────
    CHAPTER CORNER
@@ -144,6 +247,7 @@ export const ChCorner = ({
   chapters: IChapter[];
   loading: boolean;
 }) => {
+  const reduceMotion = useReducedMotion();
   const {
     meta,
     isLoadingNextPage,
@@ -170,21 +274,32 @@ export const ChCorner = ({
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            {chapters.map((chapter) => (
-              <NewCh
+            {chapters.map((chapter, index) => (
+              <motion.div
                 key={chapter.id}
-                judul={chapter.book.judul}
-                chapter={chapter.chapter}
-                thumbnail={chapter.thumbnail}
-                cover={chapter.book.cover}
-                created_at={chapter.created_at}
-                volume={chapter.volume}
-                nama={chapter.nama}
-                id={chapter.id}
-                tipe={chapter.book.type}
-                bookId={chapter.bookId}
-                visitCount={visitCounts[chapter.id] ?? 0}
-              />
+                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.38,
+                  delay: reduceMotion ? 0 : Math.min(index * 0.05, 0.5),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <NewCh
+                  judul={chapter.book.judul}
+                  chapter={chapter.chapter}
+                  thumbnail={chapter.thumbnail}
+                  cover={chapter.book.cover}
+                  created_at={chapter.created_at}
+                  volume={chapter.volume}
+                  nama={chapter.nama}
+                  id={chapter.id}
+                  tipe={chapter.book.type}
+                  bookId={chapter.bookId}
+                  visitCount={visitCounts[chapter.id] ?? 0}
+                  visitCountLoading={visitCounts.isLoading}
+                />
+              </motion.div>
             ))}
             {isLoadingNextPage &&
               Array.from({ length: 3 }).map((_, i) => (
@@ -220,22 +335,10 @@ export const ChCorner = ({
 /* ─────────────────────────────────────────────
    SECTION HEADER
 ───────────────────────────────────────────── */
-const SectionHeader = ({
-  icon: Icon,
-  title,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-}) => (
-  <div className="flex items-center gap-3 mb-4">
-    <div className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-white/5 flex items-center justify-center">
-      <Icon className="h-4 w-4 text-gray-500 dark:text-white/40" />
-    </div>
-    <h2 className="text-base font-semibold text-gray-800 dark:text-white/80">
-      {title}
-    </h2>
-    <div className="flex-1 h-px bg-gray-100 dark:bg-white/5" />
-  </div>
+const SectionHeader = ({ title }: { title: string }) => (
+  <h2 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/80">
+    {title}
+  </h2>
 );
 
 /* ─────────────────────────────────────────────
@@ -272,6 +375,8 @@ export default function HomeComponent() {
 
   return (
     <main className="w-full max-w-6xl mx-auto px-4 py-4 space-y-8">
+      <ContinueReading />
+
       {/* ── 1. Popular books hero carousel ── */}
       <section>
         <PopularCarousel />
@@ -279,7 +384,7 @@ export default function HomeComponent() {
 
       {/* ── 2. Book shelf with genre filter ── */}
       <section>
-        <SectionHeader icon={Library} title="Semua Buku" />
+        <SectionHeader title="Semua Buku" />
         {genres.length > 0 && (
           <div className="mb-3">
             <GenreFilter
@@ -300,14 +405,8 @@ export default function HomeComponent() {
 
       {/* ── 3. Latest chapters ── */}
       <section>
-        <SectionHeader icon={BookOpenText} title="Chapter Terbaru" />
+        <SectionHeader title="Chapter Terbaru" />
         <ChCorner loading={loadingCh} chapters={chapters || []} />
-      </section>
-
-      {/* ── 4. Facebook ── */}
-      <section>
-        <SectionHeader icon={Facebook} title="Facebook Page" />
-        <FbPage />
       </section>
     </main>
   );

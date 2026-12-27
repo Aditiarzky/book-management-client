@@ -17,6 +17,8 @@ export interface Page {
   description: string;
   path: string;
   image?: string;
+  /** Kartu 1200x630 siap pakai; menggantikan `image` untuk embed. */
+  card?: string;
   type?: 'website' | 'book' | 'article';
   noindex?: boolean;
   status?: number;
@@ -53,7 +55,9 @@ function embedImage(url: string) {
 
 function headTags(page: Page) {
   const url = SITE_URL + page.path;
-  const img = embedImage(page.image || DEFAULT_IMAGE);
+  const img = page.card
+    ? { url: page.card, sized: true }
+    : embedImage(page.image || DEFAULT_IMAGE);
   const meta = (attr: 'name' | 'property', key: string, value: string) =>
     `<meta ${attr}="${key}" content="${esc(value)}">`;
 
@@ -128,7 +132,7 @@ export async function render(ctx: Ctx, build: () => Promise<Page>): Promise<Resp
     rewriter.on('div#root', {
       element: (el: { setInnerContent(s: string, o: object): void }) =>
         el.setInnerContent(
-          `<main style="max-width:42rem;margin:0 auto;padding:1.5rem;font-family:sans-serif">${page.body}</main>`,
+          `<main style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">${page.body}</main>`,
           { html: true },
         ),
     });

@@ -1,3 +1,4 @@
+import { ReadTracker } from "@/components/Reading";
 import { useEffect } from "react";
 import useChapterStore from "../../store/useChapterStore";
 import GuestLayout from "../layouts/GuestLayout";
@@ -95,7 +96,10 @@ export default function ViewCh() {
       {loading ? (
         <ViewSkeleton />
       ) : (
-        <ViewComponent viewChapter={viewChapter} chapterByBook={chapterByBook} />
+        <>
+<ReadTracker chapter={viewChapter} />
+<ViewComponent viewChapter={viewChapter} chapterByBook={chapterByBook} />
+</>
       )}
     </GuestLayout>
   );

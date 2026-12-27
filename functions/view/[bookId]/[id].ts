@@ -1,4 +1,6 @@
 import { chapterLabel, chapterSeo, SITE_URL, type SeoBook, type SeoChapter } from '../../../src/lib/seo';
+import { chapterCardId } from '../../../src/lib/ogKey';
+import { findCard } from '../../../server/card';
 import { esc, isId, notFound, query, render, type Ctx } from '../../../server/render';
 
 type Chapter = SeoChapter & { book: SeoBook };
@@ -11,7 +13,7 @@ export const onRequestGet = (ctx: Ctx) =>
 
     const [chapter] = await query<Chapter>(
       ctx.env,
-      `Chapter?id=eq.${id}&bookId=eq.${bookId}&select=id,chapter,volume,nama,thumbnail,book:Book(id,judul,cover,synopsis)`,
+      `Chapter?id=eq.${id}&bookId=eq.${bookId}&select=id,chapter,volume,nama,thumbnail,book:Book(id,judul,cover,synopsis,type,author,artist)`,
     );
     if (!chapter) return notFound(path);
 
@@ -25,6 +27,7 @@ export const onRequestGet = (ctx: Ctx) =>
 
     return {
       ...seo,
+      card: await findCard(chapterCardId(book, { ...chapter, bookId })),
       path,
       type: 'article' as const,
       jsonLd: {

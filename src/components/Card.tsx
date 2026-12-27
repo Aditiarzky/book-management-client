@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { motion, useReducedMotion } from "framer-motion";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, FreeMode } from "swiper/modules";
+import { FreeMode } from "swiper/modules";
 import "swiper/css";
 import type { IBook, IMeta } from "../types/core.types";
 import { DETAIL_PAGE } from "../routes/constants";
@@ -12,24 +13,35 @@ import { slugify } from "@/utils/format";
    SKELETON
 ───────────────────────────────────────────── */
 const BookSkeleton = () => (
-  <div className="animate-pulse shrink-0 w-32">
-    <div className="h-44 w-32 rounded-2xl bg-gray-200 dark:bg-white/8 mb-2" />
-    <div className="h-3 w-20 bg-gray-200 dark:bg-white/8 rounded-md mb-1.5" />
-    <div className="h-2.5 w-12 bg-gray-200 dark:bg-white/8 rounded-md" />
+  <div className="w-36 shrink-0 animate-pulse">
+    <div className="mb-2 h-52 w-36 rounded-lg bg-gray-200 dark:bg-white/8" />
+    <div className="mb-1.5 h-3.5 w-32 rounded-md bg-gray-200 dark:bg-white/8" />
+    <div className="h-3 w-16 rounded-md bg-gray-100 dark:bg-white/5" />
   </div>
 );
 
 /* ─────────────────────────────────────────────
    BOOK CARD
 ───────────────────────────────────────────── */
-const BookCard = ({ book }: { book: IBook }) => (
-  <Link
-    to={DETAIL_PAGE}
-    params={{ id: `${book.id}` }}
-    search={{ title: slugify(book.judul) }}
-    className="block group shrink-0 w-32"
-  >
-    <div className="relative h-44 w-32 rounded-2xl overflow-hidden mb-2 shadow-md">
+const BookCard = ({ book, index }: { book: IBook; index: number }) => {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: 0.42,
+        delay: reduceMotion ? 0 : Math.min(index * 0.055, 0.55),
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      <Link
+        to={DETAIL_PAGE}
+        params={{ id: `${book.id}` }}
+        search={{ title: slugify(book.judul) }}
+        className="block group shrink-0 w-36"
+      >
+        <div className="relative h-52 w-36 rounded-2xl overflow-hidden mb-2">
       {/* Cover image */}
       <img
         loading="lazy"
@@ -37,16 +49,6 @@ const BookCard = ({ book }: { book: IBook }) => (
         alt={book.judul}
         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
       />
-      {/* Bottom gradient */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-
-      {/* Type badge */}
-      {book.type && (
-        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-sm text-white text-[10px] font-semibold uppercase tracking-wide">
-          {book.type}
-        </span>
-      )}
-
       {/* Status dot */}
       {book.status && (
         <span
@@ -63,15 +65,13 @@ const BookCard = ({ book }: { book: IBook }) => (
         />
       )}
 
-      {/* Title at bottom */}
-      <div className="absolute bottom-0 left-0 right-0 p-2">
-        <p className="text-white text-[11px] font-semibold line-clamp-2 leading-tight">
-          {book.judul}
-        </p>
-      </div>
-    </div>
-  </Link>
-);
+        </div>
+        <p className="line-clamp-2 text-sm font-semibold leading-snug">{book.judul}</p>
+        {book.type && <p className="text-xs text-gray-500">{book.type}</p>}
+      </Link>
+    </motion.div>
+  );
+};
 
 /* ─────────────────────────────────────────────
    LOAD MORE SLIDE
@@ -86,7 +86,7 @@ const LoadMoreSlide = ({
   <button
     onClick={onClick}
     disabled={loading}
-    className="flex flex-col items-center justify-center gap-2 h-44 w-28 rounded-2xl border-2 border-dashed border-gray-200 dark:border-white/10 text-gray-400 dark:text-white/25 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-500 dark:hover:text-white/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+    className="flex flex-col items-center justify-center gap-2 h-52 w-28 rounded-2xl border-2 border-dashed border-gray-200 dark:border-white/10 text-gray-400 dark:text-white/25 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-500 dark:hover:text-white/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
   >
     {loading ? (
       <Loader className="h-5 w-5 animate-spin" />
@@ -147,21 +147,16 @@ export const KontenCard = ({
   return (
     <div className="w-full">
       <Swiper
-        modules={[FreeMode, Autoplay]}
+        modules={[FreeMode]}
         spaceBetween={12}
         slidesPerView="auto"
         freeMode={{ enabled: true, momentum: true, momentumRatio: 0.6 }}
-        autoplay={{
-          delay: 3000,
-          disableOnInteraction: true,
-          pauseOnMouseEnter: true,
-        }}
         grabCursor
         className="w-full"
       >
-        {books.map((book) => (
+        {books.map((book, index) => (
           <SwiperSlide key={book.id} style={{ width: "auto" }}>
-            <BookCard book={book} />
+            <BookCard book={book} index={index} />
           </SwiperSlide>
         ))}
 

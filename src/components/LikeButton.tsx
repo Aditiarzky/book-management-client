@@ -9,6 +9,7 @@ interface LikeButtonProps {
   targetId: number;
   variant?: 'book' | 'chapter';
   visitCount?: number;
+  visitCountLoading?: boolean;
 }
 
 function formatCount(n: number): string {
@@ -16,7 +17,7 @@ function formatCount(n: number): string {
   return n.toLocaleString('id-ID');
 }
 
-export default function LikeButton({ type, targetId, variant = 'book', visitCount }: LikeButtonProps) {
+export default function LikeButton({ type, targetId, variant = 'book', visitCount, visitCountLoading = false }: LikeButtonProps) {
   const { count, hasLiked, like, isLoading } = useLike(type, targetId);
 
   /* ─── CHAPTER variant ─── */
@@ -36,7 +37,7 @@ export default function LikeButton({ type, targetId, variant = 'book', visitCoun
         <button
           onClick={like}
           disabled={hasLiked || isLoading}
-          className={`group mt-5 flex items-center gap-2.5 px-7 py-3 rounded-full border-[1.5px] transition-all duration-200
+          className={`group mt-5 flex items-center gap-2.5 px-5 py-2.5 rounded-md border transition-colors
             ${hasLiked
               ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/40 cursor-default'
               : 'bg-white dark:bg-white/3 border-rose-200 dark:border-rose-500/25 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:border-rose-300 dark:hover:border-rose-500/40 active:scale-95'
@@ -59,7 +60,9 @@ export default function LikeButton({ type, targetId, variant = 'book', visitCoun
         </button>
 
         <p className="mt-3 text-xs text-gray-300 dark:text-white/20">
-          {isLoading ? '' : count > 0
+          {isLoading || visitCountLoading ? (
+            <span className="inline-flex h-3 w-48 animate-pulse rounded-md bg-gray-200 dark:bg-white/8" />
+          ) : count > 0
             ? `Disukai ${formatVisitCount(count)} dari ${formatVisitCount(visitCount ?? 0)} pembaca`
             : `Belum ada suka, ${formatVisitCount(visitCount ?? 0)} pembaca telah membaca ini.`}
         </p>
@@ -73,7 +76,7 @@ export default function LikeButton({ type, targetId, variant = 'book', visitCoun
     <button
       onClick={like}
       disabled={hasLiked || isLoading}
-      className={`group inline-flex items-center gap-3 px-5 py-[10px] rounded-full border transition-all duration-200
+      className={`group inline-flex items-center gap-3 px-4 py-2.5 rounded-md border transition-colors
         ${hasLiked
           ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 cursor-default'
           : 'bg-white dark:bg-white/3 border-gray-200 dark:border-white/8 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:border-rose-200 dark:hover:border-rose-500/30 active:scale-95'
@@ -94,11 +97,15 @@ export default function LikeButton({ type, targetId, variant = 'book', visitCoun
           }`}>
           {hasLiked ? 'Ditambahkan ke favorit!' : 'Suka cerita ini?'}
         </p>
-        <p className="text-[11px] text-gray-400 dark:text-white/25 leading-none">
-          {isLoading ? '...' : count > 0
-            ? `Disukai ${formatCount(count)} dari ${formatCount(visitCount ?? 0)} pembaca`
-            : `Belum ada suka, ${formatCount(visitCount ?? 0)} pembaca telah mampir.`}
-        </p>
+        {isLoading || visitCountLoading ? (
+          <span className="block h-3 w-44 animate-pulse rounded-md bg-gray-200 dark:bg-white/8" />
+        ) : (
+          <p className="text-[11px] text-gray-400 dark:text-white/25 leading-none">
+            {count > 0
+              ? `Disukai ${formatCount(count)} dari ${formatCount(visitCount ?? 0)} pembaca`
+              : `Belum ada suka, ${formatCount(visitCount ?? 0)} pembaca telah mampir.`}
+          </p>
+        )}
       </div>
     </button>
   );

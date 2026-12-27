@@ -91,7 +91,7 @@ export function useVisitCounter(type: VisitType, targetId?: number, enabled = tr
     mutation.mutate();
   }
 
-  return { count: query.data ?? 0 };
+  return { count: query.data ?? 0, isLoading: query.isLoading };
 }
 
 // ==================== LIST COUNTS (per-ID cache, no refetch on load more) ====================
@@ -112,9 +112,13 @@ export function useVisitCounts(type: VisitType, targetIds: number[]) {
     })),
   });
 
-  return useMemo(() => {
+  const counts = useMemo(() => {
     const obj: Record<number, number> = {};
     uniqueIds.forEach((id, i) => { obj[id] = results[i]?.data ?? 0; });
     return obj;
   }, [uniqueIds, results]);
+
+  const obj = counts as Record<number, number> & { isLoading: boolean };
+  obj.isLoading = results.some((result) => result.isLoading);
+  return obj;
 }
