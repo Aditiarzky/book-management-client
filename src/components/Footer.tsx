@@ -1,12 +1,19 @@
-import { useState } from "react"
-import { Facebook, Instagram, ChevronDown, ChevronUp, AlertCircle, Heart } from "lucide-react"
-import { MainLogo } from "./Logo"
-import { useOnlineCount } from "@/hooks/useOnlineCount"
+import { useState } from "react";
+import {
+  Facebook,
+  Instagram,
+  ChevronDown,
+  ChevronUp,
+  AlertCircle,
+  Heart,
+} from "lucide-react";
+import { MainLogo } from "./Logo";
+import { useOnlineCount } from "@/hooks/useOnlineCount";
 
 export const Footer = () => {
-  const [isDisclaimerOpen, setIsDisclaimerOpen] = useState(false)
-  const currentYear = new Date().getFullYear()
-  const onlineCount = useOnlineCount()
+  const [isDisclaimerOpen, setIsDisclaimerOpen] = useState(false);
+  const currentYear = new Date().getFullYear();
+  const onlineCount = useOnlineCount();
 
   return (
     <footer className="py-5 px-8 space-y-6 bg-gray-900 w-full">
@@ -17,17 +24,29 @@ export const Footer = () => {
           </div>
           <div>
             <ul className="flex space-x-4 text-gray-50 items-center">
-              <a href="https://www.instagram.com/riztrnsltion/" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://www.instagram.com/riztrnsltion/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <li className="hov-b">
                   <Instagram className="h-5" />
                 </li>
               </a>
-              <a href="https://fb.me/riztranslation" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://fb.me/riztranslation"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <li className="hov-b">
                   <Facebook className="h-5" />
                 </li>
               </a>
-              <a href="https://discord.gg/tTCzyaP9sj" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://discord.gg/tTCzyaP9sj"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <li className="hov-b">
                   <div
                     className="bg-contain bg-center h-5 w-5 bg-no-repeat invert"
@@ -49,7 +68,11 @@ export const Footer = () => {
           >
             <AlertCircle className="h-4 w-4 mr-2 group-hover:text-yellow-400" />
             <span className="text-sm font-medium">Disclaimer</span>
-            {isDisclaimerOpen ? <ChevronUp className="h-4 w-4 ml-2" /> : <ChevronDown className="h-4 w-4 ml-2" />}
+            {isDisclaimerOpen ? (
+              <ChevronUp className="h-4 w-4 ml-2" />
+            ) : (
+              <ChevronDown className="h-4 w-4 ml-2" />
+            )}
           </button>
 
           <div
@@ -57,17 +80,26 @@ export const Footer = () => {
           >
             <div className="bg-gray-800 p-4 rounded-md text-gray-300 text-xs leading-relaxed border border-gray-700">
               <p className="mb-2">
-                The content on this website, including all fan translations, is not owned by us. We do not claim any
-                rights to the original works or materials. All copyrights belong to their respective owners.
+                The content on this website, including all fan translations, is
+                not owned by us. We do not claim any rights to the original
+                works or materials. All copyrights belong to their respective
+                owners.
               </p>
               <p className="mb-2">
                 This site is intended for{" "}
-                <span className="text-yellow-400 font-medium">educational and non-commercial purposes only</span>. We
-                encourage users to support the original creators by purchasing official releases.
+                <span className="text-yellow-400 font-medium">
+                  non-commercial purposes only
+                </span>
+                . We encourage users to support the original creators by
+                purchasing official releases.
               </p>
               <p>
-                If you are a copyright owner and wish for your work to be removed, please{" "}
-                <a href="mailto:mymanga1945@gmail.com" className="text-blue-400 hover:underline">
+                If you are a copyright owner and wish for your work to be
+                removed, please{" "}
+                <a
+                  href="mailto:mymanga1945@gmail.com"
+                  className="text-blue-400 hover:underline"
+                >
                   contact us
                 </a>
                 .
@@ -84,15 +116,17 @@ export const Footer = () => {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
             <span className="text-xs text-gray-400">
-              <span className="font-semibold text-emerald-400">{onlineCount}</span> online sekarang
+              <span className="font-semibold text-emerald-400">
+                {onlineCount}
+              </span>{" "}
+              now online
             </span>
           </div>
         </div>
 
         <div className="flex justify-center items-center mt-3">
           <span className="text-gray-50 justify-center flex-wrap md:text-md text-sm flex">
-            © {currentYear}{" "}
-            Made with <Heart className="mx-1 h-5"/> by
+            © {currentYear} Made with <Heart className="mx-1 h-5" /> by
             <a
               href="https://www.facebook.com/rizuta.kyma"
               target="_blank"
@@ -106,5 +140,5 @@ export const Footer = () => {
         </div>
       </div>
     </footer>
-  )
-}
+  );
+};

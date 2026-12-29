@@ -31,9 +31,9 @@ export default function GenreForm({ genre, onSubmit, onCancel, loading }: GenreF
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-md mx-auto overflow-hidden">
+    <div className="w-full bg-white">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+      <div className="sticky top-0 z-20 bg-white flex items-center justify-between px-6 py-4 border-b border-gray-100">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-violet-50 flex items-center justify-center">
             <Tags className="w-4 h-4 text-violet-500" />

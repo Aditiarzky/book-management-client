@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createBookCard, createChapterCard } from "@/utils/ogUpload";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import type { IBook, IChapter, IGenre } from "../../types/core.types";
@@ -32,7 +33,7 @@ const TAB_LABELS: Record<string, { label: string; sub: string; icon: React.Eleme
 };
 
 export default function AdminPage() {
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTab] = useSessionState("admin:activeTab", "dashboard");
 
   /* Form visibility */
   const [showBookForm, setShowBookForm] = useState(false);
@@ -43,21 +44,21 @@ export default function AdminPage() {
   const [editingBook, setEditingBook] = useState<IBook | null>(null);
   const [editingChapter, setEditingChapter] = useState<IChapter | null>(null);
   const [editingGenre, setEditingGenre] = useState<IGenre | null>(null);
-  const [selectedBook, setSelectedBook] = useState<IBook | null>(null);
+  const [selectedBook, setSelectedBook] = useSessionState<IBook | null>("admin:selectedBook", null);
 
   /* Pagination — books */
-  const [bookSearch, setBookSearch] = useState("");
-  const [bookPage, setBookPage] = useState(1);
-  const [bookLimit, setBookLimit] = useState(10);
+  const [bookSearch, setBookSearch] = useSessionState("admin:bookSearch", "");
+  const [bookPage, setBookPage] = useSessionState("admin:bookPage", 1);
+  const [bookLimit, setBookLimit] = useSessionState("admin:bookLimit", 10);
   const [debouncedBookSearch] = useDebounce(bookSearch, 400);
 
   /* Pagination — chapters */
-  const [chapterPage, setChapterPage] = useState(1);
-  const [chapterLimit, setChapterLimit] = useState(10);
+  const [chapterPage, setChapterPage] = useSessionState("admin:chapterPage", 1);
+  const [chapterLimit, setChapterLimit] = useSessionState("admin:chapterLimit", 10);
 
   /* Pagination — genres */
-  const [genrePage, setGenrePage] = useState(1);
-  const [genreLimit, setGenreLimit] = useState(10);
+  const [genrePage, setGenrePage] = useSessionState("admin:genrePage", 1);
+  const [genreLimit, setGenreLimit] = useSessionState("admin:genreLimit", 10);
 
   const queryClient = useQueryClient();
 
@@ -79,9 +80,12 @@ export default function AdminPage() {
   useEffect(() => { fetchUser(); }, [fetchUser]);
 
   /* Reset to page 1 on filter changes */
-  useEffect(() => { setBookPage(1); }, [debouncedBookSearch, bookLimit]);
-  useEffect(() => { setChapterPage(1); }, [chapterLimit]);
-  useEffect(() => { setGenrePage(1); }, [genreLimit]);
+  const prevBookPage = useRef(`${debouncedBookSearch}|${bookLimit}`);
+  useEffect(() => { if (prevBookPage.current !== `${debouncedBookSearch}|${bookLimit}`) { prevBookPage.current = `${debouncedBookSearch}|${bookLimit}`; setBookPage(1); } }, [debouncedBookSearch, bookLimit]);
+  const prevChapterPage = useRef(chapterLimit);
+  useEffect(() => { if (prevChapterPage.current !== chapterLimit) { prevChapterPage.current = chapterLimit; setChapterPage(1); } }, [chapterLimit]);
+  const prevGenrePage = useRef(genreLimit);
+  useEffect(() => { if (prevGenrePage.current !== genreLimit) { prevGenrePage.current = genreLimit; setGenrePage(1); } }, [genreLimit]);
 
   /* ── Queries ── */
   const booksQuery = useQuery({
@@ -326,7 +330,7 @@ export default function AdminPage() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-4 sm:p-6">
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
           <div className="max-w-7xl mx-auto w-full">
             {renderContent()}
           </div>
@@ -337,7 +341,7 @@ export default function AdminPage() {
 
       {/* Book form */}
       <Dialog open={showBookForm} onOpenChange={open => { if (!open) { setShowBookForm(false); setEditingBook(null); } }}>
-        <DialogContent className="max-w-3xl w-full p-0 border-0 bg-transparent shadow-none">
+        <DialogContent onInteractOutside={(e) => e.preventDefault()} className="left-auto right-0 top-0 block h-dvh max-h-none w-full translate-x-0 translate-y-0 max-w-3xl sm:max-w-3xl overflow-y-auto rounded-none border-0 bg-white p-0 shadow-2xl data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100">
           <BookForm
             book={editingBook}
             loading={booksQuery.isLoading}
@@ -349,7 +353,7 @@ export default function AdminPage() {
 
       {/* Chapter form */}
       <Dialog open={showChapterForm} onOpenChange={open => { if (!open) { setShowChapterForm(false); setEditingChapter(null); } }}>
-        <DialogContent className="max-w-3xl w-full p-0 border-0 bg-transparent shadow-none">
+        <DialogContent onInteractOutside={(e) => e.preventDefault()} className="left-auto right-0 top-0 block h-dvh max-h-none w-full translate-x-0 translate-y-0 max-w-3xl sm:max-w-3xl overflow-y-auto rounded-none border-0 bg-white p-0 shadow-2xl data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100">
           <ChapterForm
             chapter={editingChapter}
             book={selectedBook}
@@ -362,7 +366,7 @@ export default function AdminPage() {
 
       {/* Genre form */}
       <Dialog open={showGenreForm} onOpenChange={open => { if (!open) { setShowGenreForm(false); setEditingGenre(null); } }}>
-        <DialogContent className="max-w-md w-full p-0 border-0 bg-transparent shadow-none">
+        <DialogContent onInteractOutside={(e) => e.preventDefault()} className="left-auto right-0 top-0 block h-dvh max-h-none w-full translate-x-0 translate-y-0 max-w-lg sm:max-w-lg overflow-y-auto rounded-none border-0 bg-white p-0 shadow-2xl data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100">
           <GenreForm
             genre={editingGenre}
             loading={genresQuery.isLoading}
