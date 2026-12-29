@@ -456,39 +456,44 @@ export async function uploadImageToCloudinary(
    lalu fetch detail buku-buku itu.
 ───────────────────────────────────────────── */
 export async function getPopularBooks(limit = 10): Promise<IBook[]> {
-  // Ambil semua baris (Supabase membatasi 1000 per request).
-  async function fetchAll<T>(
-    page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
-  ): Promise<T[]> {
-    const rows: T[] = [];
-    for (let from = 0; ; from += 1000) {
-      const { data, error } = await page(from, from + 999);
-      if (error) throw new Error(error.message);
-      rows.push(...(data ?? []));
-      if ((data?.length ?? 0) < 1000) return rows;
-    }
-  }
+  type Count = { target_id: number; count: number | null };
+  const candidateLimit = Math.max(limit * 10, 100);
 
-type Count = { target_id: number; count: number | null };
-const counts = (db: typeof supabase, table: 'Like' | 'visits') =>
-  fetchAll<Count>((from, to) =>
-    db.from(table).select('target_id, count').eq('type', 'book').order('target_id').range(from, to),
-  ).then((rows) => new Map(rows.map((r) => [r.target_id, r.count ?? 0])));
-  
-const [ids, likes, views] = await Promise.all([
-  fetchAll<{ id: number }>((from, to) => supabase.from('Book').select('id').order('id').range(from, to)),
-  counts(supabase, 'Like'),       // database konten
-  counts(commentDb, 'visits')     // database komentar
-    .catch((err) => {
+  const topCounts = async (db: typeof supabase, table: 'Like' | 'visits') => {
+    const { data, error } = await db
+      .from(table)
+      .select('target_id, count')
+      .eq('type', 'book')
+      .order('count', { ascending: false })
+      .limit(candidateLimit);
+    if (error) throw new Error(error.message);
+    return new Map(
+      ((data ?? []) as Count[]).map((row) => [row.target_id, row.count ?? 0]),
+    );
+  };
+
+  const [latest, likes, views] = await Promise.all([
+    supabase
+      .from('Book')
+      .select('id')
+      .order('id', { ascending: false })
+      .limit(candidateLimit),
+    topCounts(supabase, 'Like'),
+    topCounts(commentDb, 'visits').catch((err) => {
       console.warn('View tidak terbaca:', err);
       return new Map<number, number>();
     }),
-]);
+  ]);
+  if (latest.error) throw new Error(latest.error.message);
 
   // Suka = acuan utama. View hanya dipakai kalau suka sama; kalau masih sama, buku terbaru.
-  // Diurutkan SEBELUM dipotong, supaya seri di posisi ke-`limit` ikut dinilai.
-  const topIds = ids
-    .map((b) => b.id)
+  // Candidate dibatasi agar halaman tidak men-download seluruh tabel Like/visit.
+  const candidateIds = new Set([
+    ...likes.keys(),
+    ...views.keys(),
+    ...((latest.data ?? []) as { id: number }[]).map((book) => book.id),
+  ]);
+  const topIds = [...candidateIds]
     .sort(
       (a, b) =>
         (likes.get(b) ?? 0) - (likes.get(a) ?? 0) ||

@@ -6,7 +6,8 @@
     "/sitemap.xml",
     "/search",
     "/view/*",
-    "/detail/*"
+    "/detail/*",
+    "/.well-known/ard.json"
   ],
   "exclude": []
 }

@@ -1,0 +1,9 @@
+# Riztranslation
+
+> Situs fan translation komik, manga, light novel, dan web manga berbahasa Indonesia.
+
+## Halaman utama
+
+- [Beranda](https://riztranslation.pages.dev/): buku populer dan chapter terbaru
+- [Cari buku](https://riztranslation.pages.dev/search): pencarian judul dan genre
+- [Sitemap](https://riztranslation.pages.dev/sitemap.xml): daftar semua halaman buku dan chapter

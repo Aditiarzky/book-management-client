@@ -16,6 +16,8 @@ export default function usePopularStore(limit = 10) {
     queryKey: popularKeys.list(limit),
     queryFn: () => getPopularBooks(limit) as Promise<IBookWithLike[]>,
     staleTime: 5 * 60_000, // 5 menit
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
     retry: 2,
   });
 

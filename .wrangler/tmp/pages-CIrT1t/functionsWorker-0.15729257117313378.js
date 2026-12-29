@@ -51,7 +51,7 @@ __name(chapterSeo, "chapterSeo");
 
 // ../src/lib/ogKey.ts
 var CLOUD_NAME = "dwswkz2sk";
-var DESIGN = "v1";
+var DESIGN = "v2";
 function hash(parts) {
   const input = JSON.stringify(parts.map((p) => String(p ?? "").trim()));
   let h = 0xcbf29ce484222325n;
@@ -205,6 +205,9 @@ var onRequestGet = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   };
 }), "onRequestGet");
 
+// .well-known/ard.json.ts
+var onRequest = /* @__PURE__ */ __name(() => new Response("Not found", { status: 404 }), "onRequest");
+
 // detail/[id].ts
 var onRequestGet2 = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   const { id } = ctx.params;
@@ -306,7 +309,7 @@ var onRequestGet5 = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   };
 }), "onRequestGet");
 
-// ../.wrangler/tmp/pages-EYesZs/functionsRoutes-0.6731443660760588.mjs
+// ../.wrangler/tmp/pages-CIrT1t/functionsRoutes-0.2632837785677463.mjs
 var routes = [
   {
     routePath: "/view/:bookId/:id",
@@ -314,6 +317,13 @@ var routes = [
     method: "GET",
     middlewares: [],
     modules: [onRequestGet]
+  },
+  {
+    routePath: "/.well-known/ard.json",
+    mountPath: "/.well-known",
+    method: "",
+    middlewares: [],
+    modules: [onRequest]
   },
   {
     routePath: "/detail/:id",

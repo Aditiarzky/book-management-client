@@ -375,12 +375,12 @@ export default function HomeComponent() {
 
   return (
     <main className="w-full max-w-6xl mx-auto px-4 py-4 space-y-8">
-      <ContinueReading />
-
       {/* ── 1. Popular books hero carousel ── */}
       <section>
         <PopularCarousel />
       </section>
+
+      <ContinueReading />
 
       {/* ── 2. Book shelf with genre filter ── */}
       <section>

@@ -1,3 +1,4 @@
+import { imgSize } from "@/lib/img";
 import { Link } from "@tanstack/react-router";
 import { DETAIL_PAGE, VIEW_PAGE } from "@/routes/constants";
 import { isWithinOneWeek, getSmartDate, slugify } from "../utils/format";
@@ -80,7 +81,7 @@ export const Ch = ({
         <div className="relative w-36 h-28 rounded-xl overflow-hidden">
           <NewBadge created_at={created_at} />
           <img
-            src={thumbnail || noImage}
+            src={imgSize(thumbnail, 640) || noImage}
             alt={chapterLabel}
             loading="lazy"
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -117,7 +118,7 @@ export const Ch = ({
     <div className="relative w-[110px] h-20 rounded-xl overflow-hidden group">
       <NewBadge created_at={created_at} />
       <img
-        src={thumbnail || noImage}
+        src={imgSize(thumbnail, 640) || noImage}
         alt={chapterLabel}
         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
       />
@@ -161,7 +162,7 @@ const NewCh = ({
       {(thumbnail || cover) && (
         <div className="absolute inset-0 z-0">
           <img
-            src={thumbnail || cover || noImage}
+            src={imgSize(thumbnail || cover, 640) || noImage}
             alt=""
             loading="lazy"
             className="w-full h-full object-cover opacity-20 dark:opacity-30"
@@ -179,7 +180,7 @@ const NewCh = ({
       >
         <div className="w-24 h-32 rounded-xl overflow-hidden shadow-sm">
           <img
-            src={cover || noImage}
+            src={imgSize(cover, 320) || noImage}
             alt={judul}
             loading="lazy"
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"

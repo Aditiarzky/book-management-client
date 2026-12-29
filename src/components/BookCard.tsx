@@ -1,3 +1,4 @@
+import { imgSize } from "@/lib/img";
 import { Badge } from "@/components/ui/badge"
 import type { IBook } from "../types/core.types"
 
@@ -26,7 +27,7 @@ export default function BookCard({ book, onClick }: BookCardProps) {
   return (
     <button type="button" onClick={onClick} className="group flex h-full w-full cursor-pointer flex-col text-left">
       <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-white/5">
-        <img src={book.cover || "/placeholder.svg"} alt={book.judul} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+        <img src={imgSize(book.cover, 640) || "/placeholder.svg"} alt={book.judul} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
         {book.status && <Badge className={`absolute left-2 top-2 ${getStatusColor(book.status)}`}>{book.status}</Badge>}
       </span>
       <span className="mt-2 h-10 line-clamp-2 text-sm font-semibold leading-5">{book.judul}</span>

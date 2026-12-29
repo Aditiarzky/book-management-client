@@ -9,7 +9,10 @@ import SearchModal from "@/components/SearchModal";
 /* ─────────────────────────────────────────────
    DARK MODE SWITCHER
 ───────────────────────────────────────────── */
-export const useDarkSide = (): [string, React.Dispatch<React.SetStateAction<string>>] => {
+export const useDarkSide = (): [
+  string,
+  React.Dispatch<React.SetStateAction<string>>,
+] => {
   const storedTheme = localStorage.getItem("theme");
   const [theme, setTheme] = useState<string>(storedTheme || "light");
   useEffect(() => {
@@ -75,15 +78,20 @@ export const NavComponent = () => {
           fixed top-0 left-0 right-0 z-20 h-16
           transition-transform duration-300 ease-in-out
           ${visible ? "translate-y-0" : "-translate-y-full"}
-          ${atTop
-            ? "bg-white/95 dark:bg-gray-950/95 border-b border-transparent"
-            : "bg-white/90 dark:bg-gray-950/90 backdrop-blur-xl border-b border-gray-100 dark:border-white/5"
+          ${
+            atTop
+              ? "bg-white/95 dark:bg-gray-950/95 border-b border-transparent"
+              : "bg-white/90 dark:bg-gray-950/90 backdrop-blur-xl border-b border-gray-100 dark:border-white/5"
           }
         `}
       >
         <div className="max-w-6xl mx-auto px-4 h-full flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center">
+          <Link
+            to="/"
+            className="flex items-center"
+            aria-label="Riztranslation, ke beranda"
+          >
             <div className="dark:hidden">
               <MainLogo type={0} />
             </div>

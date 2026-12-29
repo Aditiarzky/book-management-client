@@ -1,3 +1,4 @@
+import { imgSize } from "@/lib/img";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -45,7 +46,7 @@ const BookCard = ({ book, index }: { book: IBook; index: number }) => {
       {/* Cover image */}
       <img
         loading="lazy"
-        src={book.cover || "/placeholder-cover.jpg"}
+        src={imgSize(book.cover, 320) || "/placeholder-cover.jpg"}
         alt={book.judul}
         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
       />

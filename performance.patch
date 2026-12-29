@@ -1,0 +1,180 @@
+diff --git a/index.html b/index.html
+index 5d10841..d7b92c0 100644
+--- a/index.html
++++ b/index.html
+@@ -29,9 +29,9 @@
+     <meta name="twitter:image" content="https://i.imgur.com/uaZ4pwN.jpeg" data-rh="true">
+ 
+     <!-- Fonts -->
++    <link rel="preconnect" href="https://i.imgur.com">
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+     <link rel="preconnect" href="https://fonts.bunny.net">
+     <link href="https://fonts.bunny.net/css?family=figtree:400,600&display=swap" rel="stylesheet" />
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+diff --git a/src/components/BookCard.tsx b/src/components/BookCard.tsx
+index c3c3d32..0f946b5 100644
+--- a/src/components/BookCard.tsx
++++ b/src/components/BookCard.tsx
+@@ -1,3 +1,4 @@
++import { imgSize } from "@/lib/img";
+ import { Badge } from "@/components/ui/badge"
+ import type { IBook } from "../types/core.types"
+ 
+@@ -26,7 +27,7 @@ export default function BookCard({ book, onClick }: BookCardProps) {
+   return (
+     <button type="button" onClick={onClick} className="group flex h-full w-full cursor-pointer flex-col text-left">
+       <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-white/5">
+-        <img src={book.cover || "/placeholder.svg"} alt={book.judul} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
++        <img src={imgSize(book.cover, 640) || "/placeholder.svg"} alt={book.judul} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+         {book.status && <Badge className={`absolute left-2 top-2 ${getStatusColor(book.status)}`}>{book.status}</Badge>}
+       </span>
+       <span className="mt-2 h-10 line-clamp-2 text-sm font-semibold leading-5">{book.judul}</span>
+diff --git a/src/components/Card.tsx b/src/components/Card.tsx
+index f6f789f..6400349 100644
+--- a/src/components/Card.tsx
++++ b/src/components/Card.tsx
+@@ -1,3 +1,4 @@
++import { imgSize } from "@/lib/img";
+ import { Link } from "@tanstack/react-router";
+ import { motion, useReducedMotion } from "framer-motion";
+ import { Swiper, SwiperSlide } from "swiper/react";
+@@ -45,7 +46,7 @@ const BookCard = ({ book, index }: { book: IBook; index: number }) => {
+       {/* Cover image */}
+       <img
+         loading="lazy"
+-        src={book.cover || "/placeholder-cover.jpg"}
++        src={imgSize(book.cover, 320) || "/placeholder-cover.jpg"}
+         alt={book.judul}
+         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+       />
+diff --git a/src/components/NewCh.tsx b/src/components/NewCh.tsx
+index 5ae8f0e..34d4f5d 100644
+--- a/src/components/NewCh.tsx
++++ b/src/components/NewCh.tsx
+@@ -1,3 +1,4 @@
++import { imgSize } from "@/lib/img";
+ import { Link } from "@tanstack/react-router";
+ import { DETAIL_PAGE, VIEW_PAGE } from "@/routes/constants";
+ import { isWithinOneWeek, getSmartDate, slugify } from "../utils/format";
+@@ -80,7 +81,7 @@ export const Ch = ({
+         <div className="relative w-36 h-28 rounded-xl overflow-hidden">
+           <NewBadge created_at={created_at} />
+           <img
+-            src={thumbnail || noImage}
++            src={imgSize(thumbnail, 640) || noImage}
+             alt={chapterLabel}
+             loading="lazy"
+             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+@@ -117,7 +118,7 @@ export const Ch = ({
+     <div className="relative w-[110px] h-20 rounded-xl overflow-hidden group">
+       <NewBadge created_at={created_at} />
+       <img
+-        src={thumbnail || noImage}
++        src={imgSize(thumbnail, 640) || noImage}
+         alt={chapterLabel}
+         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+       />
+@@ -161,7 +162,7 @@ const NewCh = ({
+       {(thumbnail || cover) && (
+         <div className="absolute inset-0 z-0">
+           <img
+-            src={thumbnail || cover || noImage}
++            src={imgSize(thumbnail || cover, 640) || noImage}
+             alt=""
+             loading="lazy"
+             className="w-full h-full object-cover opacity-20 dark:opacity-30"
+@@ -179,7 +180,7 @@ const NewCh = ({
+       >
+         <div className="w-24 h-32 rounded-xl overflow-hidden shadow-sm">
+           <img
+-            src={cover || noImage}
++            src={imgSize(cover, 320) || noImage}
+             alt={judul}
+             loading="lazy"
+             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+diff --git a/src/components/PopularCarousel.tsx b/src/components/PopularCarousel.tsx
+index cb10b38..c3f1b4f 100644
+--- a/src/components/PopularCarousel.tsx
++++ b/src/components/PopularCarousel.tsx
+@@ -1,3 +1,4 @@
++import { imgSize } from "@/lib/img";
+ import { useRef, useState } from "react";
+ import { Link } from "@tanstack/react-router";
+ import { Swiper, SwiperSlide } from "swiper/react";
+@@ -68,13 +69,17 @@ export default function PopularCarousel() {
+               className="relative flex h-[220px] items-center gap-3 overflow-hidden bg-gray-950 p-3 sm:h-[300px] sm:gap-6 sm:p-6"
+             >
+               <img
+-                src={book.cover || noImage}
++                src={imgSize(book.cover, 640) || noImage}
++                fetchPriority={book.id === books[0].id ? "high" : "low"}
++                loading={book.id === books[0].id ? "eager" : "lazy"}
+                 alt=""
+                 aria-hidden="true"
+                 className="absolute inset-0 h-full w-full object-cover opacity-25 transition-transform duration-300 group-hover:scale-105 dark:opacity-30"
+               />
+               <img
+-                src={book.cover || noImage}
++                src={imgSize(book.cover, 640) || noImage}
++                fetchPriority={book.id === books[0].id ? "high" : "low"}
++                loading={book.id === books[0].id ? "eager" : "lazy"}
+                 alt={book.judul}
+                 className="relative h-[170px] w-[113px] shrink-0 rounded-md object-cover sm:h-[252px] sm:w-[168px]"
+                 onError={(event) => {
+diff --git a/src/components/Reading.tsx b/src/components/Reading.tsx
+index dcd153a..06edf34 100644
+--- a/src/components/Reading.tsx
++++ b/src/components/Reading.tsx
+@@ -1,3 +1,4 @@
++import { imgSize } from "@/lib/img";
+ import { useQuery } from "@tanstack/react-query";
+ import { getChapterByBookId } from "@/utils/api";
+ import { Play } from "lucide-react";
+@@ -119,7 +120,7 @@ function ResumeCard({
+       className={`group relative flex h-24 items-center gap-3 overflow-hidden rounded-lg border border-gray-200 bg-white p-2.5 hover:border-gray-300 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25 ${className}`}
+     >
+       <img
+-        src={cover}
++        src={imgSize(cover, 320)}
+         alt={title}
+         className="h-20 w-14 shrink-0 rounded-md object-cover"
+       />
+diff --git a/src/index.css b/src/index.css
+index 17da50c..fb48cf5 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -137,14 +137,14 @@
+   cursor: pointer;
+ }
+ .logo-img {
+-  background-image: url(https://i.imgur.com/NRwzhgD.png);
++  background-image: url(https://i.imgur.com/NRwzhgDm.png);
+   background-position: center;
+   background-size: contain;
+   background-repeat: no-repeat;
+   filter: invert(100%);
+ }
+ .logo-img-2 {
+-  background-image: url(https://i.imgur.com/NRwzhgD.png);
++  background-image: url(https://i.imgur.com/NRwzhgDm.png);
+   background-position: center;
+   background-size: contain;
+   background-repeat: no-repeat;
+diff --git a/src/lib/img.ts b/src/lib/img.ts
+new file mode 100644
+index 0000000..d153a2a
+--- /dev/null
++++ b/src/lib/img.ts
+@@ -0,0 +1,10 @@
++// Minta gambar seukuran tampilannya, bukan file asli.
++export function imgSize(url: string | null | undefined, width: 320 | 640 | 1024): string | undefined {
++  if (!url) return undefined;
++  if (url.startsWith("https://res.cloudinary.com/")) {
++    return url.replace("/image/upload/", `/image/upload/f_auto,q_auto,c_limit,w_${width}/`);
++  }
++  // Imgur: akhiran m=320, l=640, h=1024. GIF dibiarkan supaya tetap bergerak.
++  const m = url.match(/^(https:\/\/i\.imgur\.com\/)([A-Za-z0-9]{7})\.(jpe?g|png)$/);
++  return m ? `${m[1]}${m[2]}${width === 320 ? "m" : width === 640 ? "l" : "h"}.${m[3]}` : url;
++}

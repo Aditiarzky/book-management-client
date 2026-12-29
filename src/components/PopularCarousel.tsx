@@ -1,3 +1,4 @@
+import { imgSize } from "@/lib/img";
 import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -68,13 +69,17 @@ export default function PopularCarousel() {
               className="relative flex h-[220px] items-center gap-3 overflow-hidden bg-gray-950 p-3 sm:h-[300px] sm:gap-6 sm:p-6"
             >
               <img
-                src={book.cover || noImage}
+                src={imgSize(book.cover, 640) || noImage}
+                fetchPriority={book.id === books[0].id ? "high" : "low"}
+                loading={book.id === books[0].id ? "eager" : "lazy"}
                 alt=""
                 aria-hidden="true"
                 className="absolute inset-0 h-full w-full object-cover opacity-25 transition-transform duration-300 group-hover:scale-105 dark:opacity-30"
               />
               <img
-                src={book.cover || noImage}
+                src={imgSize(book.cover, 640) || noImage}
+                fetchPriority={book.id === books[0].id ? "high" : "low"}
+                loading={book.id === books[0].id ? "eager" : "lazy"}
                 alt={book.judul}
                 className="relative h-[170px] w-[113px] shrink-0 rounded-md object-cover sm:h-[252px] sm:w-[168px]"
                 onError={(event) => {
