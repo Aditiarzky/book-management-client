@@ -9,6 +9,14 @@
       ]
     },
     {
+      "routePath": "/.well-known/ard.json",
+      "mountPath": "/.well-known",
+      "method": "",
+      "module": [
+        ".well-known/ard.json.ts:onRequest"
+      ]
+    },
+    {
       "routePath": "/detail/:id",
       "mountPath": "/detail",
       "method": "GET",

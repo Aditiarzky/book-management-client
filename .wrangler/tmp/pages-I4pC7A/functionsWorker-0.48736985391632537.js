@@ -205,6 +205,9 @@ var onRequestGet = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   };
 }), "onRequestGet");
 
+// .well-known/ard.json.ts
+var onRequest = /* @__PURE__ */ __name(() => new Response("Not found", { status: 404 }), "onRequest");
+
 // detail/[id].ts
 var onRequestGet2 = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   const { id } = ctx.params;
@@ -306,7 +309,7 @@ var onRequestGet5 = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   };
 }), "onRequestGet");
 
-// ../.wrangler/tmp/pages-HtrYIO/functionsRoutes-0.9873775179880595.mjs
+// ../.wrangler/tmp/pages-I4pC7A/functionsRoutes-0.34568026601097834.mjs
 var routes = [
   {
     routePath: "/view/:bookId/:id",
@@ -314,6 +317,13 @@ var routes = [
     method: "GET",
     middlewares: [],
     modules: [onRequestGet]
+  },
+  {
+    routePath: "/.well-known/ard.json",
+    mountPath: "/.well-known",
+    method: "",
+    middlewares: [],
+    modules: [onRequest]
   },
   {
     routePath: "/detail/:id",

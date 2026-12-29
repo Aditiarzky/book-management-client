@@ -137,14 +137,14 @@
   cursor: pointer;
 }
 .logo-img {
-  background-image: url(https://i.imgur.com/NRwzhgD.png);
+  background-image: url(rztl-logo.webp);
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
   filter: invert(100%);
 }
 .logo-img-2 {
-  background-image: url(https://i.imgur.com/NRwzhgD.png);
+  background-image: url(rztl-logo.webp);
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
