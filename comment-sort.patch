@@ -1,0 +1,46 @@
+diff --git a/src/components/SupabaseCommentEmbed.tsx b/src/components/SupabaseCommentEmbed.tsx
+index d1d8a5f..bac8b95 100644
+--- a/src/components/SupabaseCommentEmbed.tsx
++++ b/src/components/SupabaseCommentEmbed.tsx
+@@ -764,14 +764,25 @@ export default function SupabaseCommentEmbed({
+   }, [replyTarget]);
+ 
+   const sortedComments = useMemo(() => {
++    // Populer = jumlah reaksi, lalu jumlah balasan; kalau seri, yang terbaru dulu.
++    const score = new Map<string, [number, number]>(comments.map((c) => [c.id, [0, 0]]));
++    for (const r of reactions) {
++      const s = score.get(r.comment_id);
++      if (s) s[0] += 1;
++    }
++    for (const c of comments) {
++      const s = c.parent_id ? score.get(c.parent_id) : undefined;
++      if (s) s[1] += 1;
++    }
+     return [...comments].sort((a, b) => {
+       if (sortOrder === "top") {
+-        const countA = reactions.filter((r) => r.comment_id === a.id).length;
+-        const countB = reactions.filter((r) => r.comment_id === b.id).length;
+-        if (countB !== countA) return countB - countA;
++        const [reactA, replyA] = score.get(a.id)!;
++        const [reactB, replyB] = score.get(b.id)!;
++        if (reactB !== reactA) return reactB - reactA;
++        if (replyB !== replyA) return replyB - replyA;
+       }
+       return (
+-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
++        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+       );
+     });
+   }, [comments, reactions, sortOrder]);
+@@ -1073,8 +1084,9 @@ export default function SupabaseCommentEmbed({
+ 
+     if (insertedData) {
+       setComments((prev) => [...prev, insertedData as CommentItem]);
+-      const newTotal = sortedComments.length + 1;
+-      setCurrentPage(Math.ceil(newTotal / PAGE_SIZE));
++      // Komentar baru ada di urutan teratas "Terbaru".
++      setSortOrder("newest");
++      setCurrentPage(1);
+       if (!user) {
+         localStorage.setItem(ANONYMOUS_NAME_KEY, author);
+       }

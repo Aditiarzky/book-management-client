@@ -17,9 +17,9 @@ function toPlainText(html) {
   }).replace(/\s+/g, " ").trim();
 }
 __name(toPlainText, "toPlainText");
-function truncate(text2, max = 160) {
-  if (text2.length <= max) return text2;
-  const cut = text2.slice(0, max - 1);
+function truncate(text, max = 160) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
   const space = cut.lastIndexOf(" ");
   return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trim()}\u2026`;
 }
@@ -49,45 +49,37 @@ function chapterSeo(book, chapter) {
 }
 __name(chapterSeo, "chapterSeo");
 
-// ../server/ogCard.ts
-var LOGO = "https://i.imgur.com/NRwzhgD.png";
-var MARKER = "/image/upload/";
-var remote = /* @__PURE__ */ __name((url2) => btoa(String.fromCharCode(...new TextEncoder().encode(url2))).replace(/\+/g, "-").replace(/\//g, "_"), "remote");
-var encodeText = /* @__PURE__ */ __name((text2) => encodeURIComponent(text2).replace(/%(2C|2F|25)/g, "%25$1"), "encodeText");
-var clean = /* @__PURE__ */ __name((text2, max) => truncate(text2.replace(/\p{Extended_Pictographic}/gu, "").replace(/\s+/g, " ").trim(), max), "clean");
-function text(value, size, color, y, bold = false) {
-  const style = `Arial_${size}${bold ? "_bold" : ""}`;
-  return `co_rgb:${color},c_fit,w_700,l_text:${style}:${encodeText(value)}/fl_layer_apply,g_north_west,x_450,y_${y}`;
+// ../src/lib/ogKey.ts
+var CLOUD_NAME = "dwswkz2sk";
+var DESIGN = "v2";
+function hash(parts) {
+  const input = JSON.stringify(parts.map((p) => String(p ?? "").trim()));
+  let h = 0xcbf29ce484222325n;
+  for (const byte of new TextEncoder().encode(input)) {
+    h = BigInt.asUintN(64, (h ^ BigInt(byte)) * 0x100000001b3n);
+  }
+  return h.toString(36);
 }
-__name(text, "text");
-function credits({ author, artist }) {
-  if (author && artist && author !== artist) return `Author: ${author}  \u2022  Artist: ${artist}`;
-  if (author && artist) return `Author & Artist: ${author}`;
-  if (author) return `Author: ${author}`;
-  return artist ? `Artist: ${artist}` : "";
+__name(hash, "hash");
+var bookCardId = /* @__PURE__ */ __name((b) => `og-book-${hash([DESIGN, b.judul, b.type, b.cover, b.author, b.artist])}`, "bookCardId");
+var chapterCardId = /* @__PURE__ */ __name((b, c) => `og-ch-${hash([DESIGN, b.judul, b.type, b.cover, Number(c.bookId), Number(c.chapter), Number(c.volume) || "", c.nama, c.thumbnail])}`, "chapterCardId");
+
+// ../server/card.ts
+async function findCard(publicId) {
+  for (const path of [publicId, `uploads/${publicId}`]) {
+    const url2 = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/${path}.jpg`;
+    try {
+      const res = await fetch(url2, {
+        method: "HEAD",
+        cf: { cacheTtlByStatus: { "200-299": 86400, "404": 30 } }
+      });
+      if (res.ok) return url2;
+    } catch (err) {
+      console.warn("Cek kartu gagal:", err);
+    }
+  }
 }
-__name(credits, "credits");
-function ogCard(book, chapter) {
-  const cover = book.cover;
-  if (!cover?.startsWith("https://res.cloudinary.com/") || !cover.includes(MARKER)) return;
-  const art = chapter?.thumbnail || cover;
-  const gravity = chapter?.thumbnail ? "north" : "center";
-  const credit = credits(book);
-  const synopsis = toPlainText(book.synopsis ?? "");
-  const steps = [
-    // Latar: cover yang diburamkan dan digelapkan.
-    "c_fill,w_1200,h_630/e_blur:1500/e_brightness:-65",
-    `l_fetch:${remote(art)}/c_fill,g_${gravity},w_360,h_540/r_18/fl_layer_apply,g_west,x_45`,
-    text(clean(book.judul, 52), 50, "ffffff", 55, true),
-    credit && text(clean(credit, 50), 26, "cbd5e1", 200),
-    chapter && text(clean(`${chapterLabel(chapter)}${chapter.nama ? ` - ${chapter.nama}` : ""}`, 42), 34, "fbbf24", 255, true),
-    synopsis && text(clean(synopsis, chapter ? 150 : 210), 26, "e2e8f0", chapter ? 325 : 265),
-    `l_fetch:${remote(LOGO)}/c_fit,w_220,h_80/fl_layer_apply,g_south_east,x_45,y_40`,
-    "f_jpg,q_auto"
-  ];
-  return cover.replace(MARKER, `${MARKER}${steps.filter(Boolean).join("/")}/`);
-}
-__name(ogCard, "ogCard");
+__name(findCard, "findCard");
 
 // ../server/render.ts
 var esc = /* @__PURE__ */ __name((v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), "esc");
@@ -160,7 +152,7 @@ async function render(ctx, build) {
   if (page.body) {
     rewriter.on("div#root", {
       element: /* @__PURE__ */ __name((el) => el.setInnerContent(
-        `<main style="max-width:42rem;margin:0 auto;padding:1.5rem;font-family:sans-serif">${page.body}</main>`,
+        `<main style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">${page.body}</main>`,
         { html: true }
       ), "element")
     });
@@ -184,7 +176,7 @@ var onRequestGet = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   if (!isId(bookId) || !isId(id)) return notFound(path);
   const [chapter] = await query(
     ctx.env,
-    `Chapter?id=eq.${id}&bookId=eq.${bookId}&select=id,chapter,volume,nama,thumbnail,book:Book(id,judul,cover,synopsis,author,artist)`
+    `Chapter?id=eq.${id}&bookId=eq.${bookId}&select=id,chapter,volume,nama,thumbnail,book:Book(id,judul,cover,synopsis,type,author,artist)`
   );
   if (!chapter) return notFound(path);
   const { book } = chapter;
@@ -196,7 +188,7 @@ var onRequestGet = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   ];
   return {
     ...seo,
-    card: ogCard(book, chapter),
+    card: await findCard(chapterCardId(book, { ...chapter, bookId })),
     path,
     type: "article",
     jsonLd: {
@@ -229,7 +221,7 @@ var onRequestGet2 = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   );
   return {
     ...seo,
-    card: ogCard(book),
+    card: await findCard(bookCardId(book)),
     path,
     type: "book",
     jsonLd: {
@@ -314,7 +306,7 @@ var onRequestGet5 = /* @__PURE__ */ __name((ctx) => render(ctx, async () => {
   };
 }), "onRequestGet");
 
-// ../.wrangler/tmp/pages-g71w31/functionsRoutes-0.9206415678338503.mjs
+// ../.wrangler/tmp/pages-HtrYIO/functionsRoutes-0.9873775179880595.mjs
 var routes = [
   {
     routePath: "/view/:bookId/:id",
