@@ -1,0 +1,138 @@
+diff --git a/functions/detail/[id].ts b/functions/detail/[id].ts
+index a0c5712..73d7862 100644
+--- a/functions/detail/[id].ts
++++ b/functions/detail/[id].ts
+@@ -38,7 +38,7 @@ export const onRequestGet = (ctx: Ctx) =>
+         inLanguage: 'id-ID',
+         author: book.author ? { '@type': 'Person', name: book.author } : undefined,
+       },
+-      body: `<h1>${esc(book.judul)}</h1><img src="${esc(seo.image)}" alt="Cover ${esc(book.judul)}" style="max-width:12rem"><p>${esc(seo.description)}</p><ul>${chapters
++      body: `<h1>${esc(book.judul)}</h1>${book.alt_judul ? `<p>Judul lain: ${esc(book.alt_judul)}</p>` : ''}<img src="${esc(seo.image)}" alt="Cover ${esc(book.judul)}" style="max-width:12rem"><p>${esc(seo.description)}</p><ul>${chapters
+         .map((c) => `<li><a href="/view/${book.id}/${c.id}">${esc(chapterLabel(c))}</a></li>`)
+         .join('')}</ul>`,
+     };
+diff --git a/functions/view/[bookId]/[id].ts b/functions/view/[bookId]/[id].ts
+index 615f756..1a2d893 100644
+--- a/functions/view/[bookId]/[id].ts
++++ b/functions/view/[bookId]/[id].ts
+@@ -13,7 +13,7 @@ export const onRequestGet = (ctx: Ctx) =>
+ 
+     const [chapter] = await query<Chapter>(
+       ctx.env,
+-      `Chapter?id=eq.${id}&bookId=eq.${bookId}&select=id,chapter,volume,nama,thumbnail,book:Book(id,judul,cover,synopsis,type,author,artist)`,
++      `Chapter?id=eq.${id}&bookId=eq.${bookId}&select=id,chapter,volume,nama,thumbnail,book:Book(id,judul,alt_judul,cover,synopsis,type,author,artist)`,
+     );
+     if (!chapter) return notFound(path);
+ 
+diff --git a/index.html b/index.html
+index d7b92c0..d7920f0 100644
+--- a/index.html
++++ b/index.html
+@@ -3,11 +3,11 @@
+   <head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-    <title>Riztranslation - Fantranslator Komik Indonesia</title>
++    <title>Baca Manga & Light Novel Bahasa Indonesia | Riztranslation</title>
+     <link rel="icon" type="image/jpeg" href="https://i.imgur.com/HQJQ2hM.jpg">
+ 
+     <!-- SEO Meta Tags -->
+-    <meta name="description" content="Baca komik Indonesia gratis di Riztranslation! Fantranslator untuk komik, manga, light novel, dan web manga. Temukan karya seperti Bokura wa 'Yomi' wo Machigaeru, boku no ikezuna konyakusha dan lainnya..." data-rh="true">
++    <meta name="description" content="Baca manga, light novel, dan web manga bahasa Indonesia gratis. Terjemahan Riztranslation, chapter terbaru diperbarui rutin." data-rh="true">
+     <meta name="keywords" content="komik Indonesia, baca komik gratis, fantranslator Indonesia, manga, light novel, web manga, Bokura wa 'Yomi' wo Machigaeru, Shinigami Oujo no Kekkon, Uraura Hikaru, baca komik online" data-rh="true">
+     <meta name="robots" content="index, follow">
+     <meta name="author" content="Rizuta">
+@@ -16,16 +16,16 @@
+     <!-- Open Graph Meta Tags -->
+     <meta property="og:type" content="website">
+     <meta property="og:url" content="https://riztranslation.pages.dev">
+-    <meta property="og:title" content="Riztranslation - Fantranslator Komik Indonesia" data-rh="true">
+-    <meta property="og:description" content="Baca komik Indonesia gratis di Riztranslation! Fantranslator untuk komik, manga, light novel, dan web manga. Temukan karya seperti Bokura wa 'Yomi' wo Machigaeru." data-rh="true">
++    <meta property="og:title" content="Baca Manga & Light Novel Bahasa Indonesia | Riztranslation" data-rh="true">
++    <meta property="og:description" content="Baca manga, light novel, dan web manga bahasa Indonesia gratis. Terjemahan Riztranslation, chapter terbaru diperbarui rutin." data-rh="true">
+     <meta property="og:image" content="https://i.imgur.com/uaZ4pwN.jpeg" data-rh="true">
+     <meta property="og:image:alt" content="Riztranslation Fantranslator Indonesia">
+ 
+     <!-- Twitter Meta Tags -->
+     <meta name="twitter:card" content="summary_large_image">
+     <meta name="twitter:url" content="https://riztranslation.pages.dev">
+-    <meta name="twitter:title" content="Riztranslation - Fantranslator Komik Indonesia" data-rh="true">
+-    <meta name="twitter:description" content="Baca komik Indonesia gratis di Riztranslation! Fantranslator untuk komik, manga, light novel, dan web manga. Temukan karya seperti Bokura wa 'Yomi' wo Machigaeru." data-rh="true">
++    <meta name="twitter:title" content="Baca Manga & Light Novel Bahasa Indonesia | Riztranslation" data-rh="true">
++    <meta name="twitter:description" content="Baca manga, light novel, dan web manga bahasa Indonesia gratis. Terjemahan Riztranslation, chapter terbaru diperbarui rutin." data-rh="true">
+     <meta name="twitter:image" content="https://i.imgur.com/uaZ4pwN.jpeg" data-rh="true">
+ 
+     <!-- Fonts -->
+diff --git a/src/lib/seo.ts b/src/lib/seo.ts
+index 77636d6..4bcc7b2 100644
+--- a/src/lib/seo.ts
++++ b/src/lib/seo.ts
+@@ -2,9 +2,9 @@
+ export const SITE_URL = 'https://riztranslation.pages.dev';
+ export const SITE_NAME = 'Riztranslation';
+ export const DEFAULT_IMAGE = 'https://i.imgur.com/uaZ4pwN.jpeg';
+-export const HOME_TITLE = 'Riztranslation - Fantranslator Komik Indonesia';
++export const HOME_TITLE = 'Baca Manga & Light Novel Bahasa Indonesia | Riztranslation';
+ export const HOME_DESCRIPTION =
+-  'Baca komik, manga, light novel, dan web manga terjemahan Indonesia gratis di Riztranslation.';
++  'Baca manga, light novel, dan web manga bahasa Indonesia gratis. Terjemahan Riztranslation, chapter terbaru diperbarui rutin.';
+ 
+ export interface SeoBook {
+   id: number;
+@@ -52,11 +52,26 @@ export function chapterLabel(c: SeoChapter): string {
+   return `${c.volume ? `Vol. ${c.volume} ` : ''}Chapter ${c.chapter}`;
+ }
+ 
++/** Google memotong judul panjang: nama situs hanya ditambahkan kalau masih muat. */
++function fitTitle(title: string): string {
++  const branded = `${title} | ${SITE_NAME}`;
++  return branded.length <= 60 ? branded : title;
++}
++
++/** "manga", "light novel", dst. Kata yang biasa diketik saat mencari. */
++const kind = (book: SeoBook) => book.type?.trim().replace(/[_-]+/g, ' ').toLowerCase() || 'komik';
++
++/** "Judul (Judul Alternatif)" supaya pencarian judul asli ikut cocok. */
++function fullName(book: SeoBook): string {
++  const alt = book.alt_judul?.trim();
++  return alt && alt.toLowerCase() !== book.judul.toLowerCase() ? `${book.judul} (${truncate(alt, 60)})` : book.judul;
++}
++
+ export function bookSeo(book: SeoBook) {
+   const synopsis = toPlainText(book.synopsis ?? '');
+   return {
+-    title: `Baca ${book.judul} Bahasa Indonesia | ${SITE_NAME}`,
+-    description: truncate(synopsis || `Baca ${book.judul} terjemahan Indonesia gratis di ${SITE_NAME}.`),
++    title: fitTitle(`${book.judul} Bahasa Indonesia`),
++    description: truncate(`Baca ${kind(book)} ${fullName(book)} bahasa Indonesia gratis. ${synopsis}`.trim()),
+     image: book.cover || DEFAULT_IMAGE,
+   };
+ }
+@@ -64,10 +79,9 @@ export function bookSeo(book: SeoBook) {
+ export function chapterSeo(book: SeoBook, chapter: SeoChapter) {
+   const label = chapterLabel(chapter);
+   const name = chapter.nama ? `: ${chapter.nama}` : '';
+-  const synopsis = toPlainText(book.synopsis ?? '');
+   return {
+-    title: `${book.judul} ${label} Bahasa Indonesia | ${SITE_NAME}`,
+-    description: truncate(`Baca ${book.judul} ${label}${name}. ${synopsis}`.trim()),
++    title: fitTitle(`${book.judul} ${label} Bahasa Indonesia`),
++    description: truncate(`Baca ${kind(book)} ${fullName(book)} ${label}${name} terjemahan Indonesia gratis di ${SITE_NAME}.`),
+     image: chapter.thumbnail || book.cover || DEFAULT_IMAGE,
+   };
+ }
+diff --git a/src/pages/home/Page.tsx b/src/pages/home/Page.tsx
+index 5eddbed..61b3b5c 100644
+--- a/src/pages/home/Page.tsx
++++ b/src/pages/home/Page.tsx
+@@ -7,8 +7,8 @@ export default function Home() {
+ 
+   useEffect(() => {
+     setMetaTags({
+-      title: `Home | Riztranslation - Fantranslator Komik Indonesia`,
+-      description: "Baca komik Indonesia gratis di Riztranslation! Fantranslator untuk komik, manga, light novel, dan web manga. Temukan karya seperti Bokura wa 'Yomi' wo Machigaeru, boku no ikezuna konyakusha dan lainnya...",
++      title: `Baca Manga & Light Novel Bahasa Indonesia | Riztranslation`,
++      description: "Baca manga, light novel, dan web manga bahasa Indonesia gratis. Terjemahan Riztranslation, chapter terbaru diperbarui rutin.",
+       image: 'https://i.imgur.com/uaZ4pwN.jpeg',
+       url: window.location.href,
+     })

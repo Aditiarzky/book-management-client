@@ -38,7 +38,7 @@ export const onRequestGet = (ctx: Ctx) =>
         inLanguage: 'id-ID',
         author: book.author ? { '@type': 'Person', name: book.author } : undefined,
       },
-      body: `<h1>${esc(book.judul)}</h1><img src="${esc(seo.image)}" alt="Cover ${esc(book.judul)}" style="max-width:12rem"><p>${esc(seo.description)}</p><ul>${chapters
+      body: `<h1>${esc(book.judul)}</h1>${book.alt_judul ? `<p>Judul lain: ${esc(book.alt_judul)}</p>` : ''}<img src="${esc(seo.image)}" alt="Cover ${esc(book.judul)}" style="max-width:12rem"><p>${esc(seo.description)}</p><ul>${chapters
         .map((c) => `<li><a href="/view/${book.id}/${c.id}">${esc(chapterLabel(c))}</a></li>`)
         .join('')}</ul>`,
     };

@@ -7,8 +7,8 @@ export default function Home() {
 
   useEffect(() => {
     setMetaTags({
-      title: `Home | Riztranslation - Fantranslator Komik Indonesia`,
-      description: "Baca komik Indonesia gratis di Riztranslation! Fantranslator untuk komik, manga, light novel, dan web manga. Temukan karya seperti Bokura wa 'Yomi' wo Machigaeru, boku no ikezuna konyakusha dan lainnya...",
+      title: `Baca Manga & Light Novel Bahasa Indonesia | Riztranslation`,
+      description: "Baca manga, light novel, dan web manga bahasa Indonesia gratis. Terjemahan Riztranslation, chapter terbaru diperbarui rutin.",
       image: 'https://i.imgur.com/uaZ4pwN.jpeg',
       url: window.location.href,
     })

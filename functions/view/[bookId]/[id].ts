@@ -13,7 +13,7 @@ export const onRequestGet = (ctx: Ctx) =>
 
     const [chapter] = await query<Chapter>(
       ctx.env,
-      `Chapter?id=eq.${id}&bookId=eq.${bookId}&select=id,chapter,volume,nama,thumbnail,book:Book(id,judul,cover,synopsis,type,author,artist)`,
+      `Chapter?id=eq.${id}&bookId=eq.${bookId}&select=id,chapter,volume,nama,thumbnail,book:Book(id,judul,alt_judul,cover,synopsis,type,author,artist)`,
     );
     if (!chapter) return notFound(path);
 

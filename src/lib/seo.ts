@@ -2,9 +2,9 @@
 export const SITE_URL = 'https://riztranslation.pages.dev';
 export const SITE_NAME = 'Riztranslation';
 export const DEFAULT_IMAGE = 'https://i.imgur.com/uaZ4pwN.jpeg';
-export const HOME_TITLE = 'Riztranslation - Fantranslator Komik Indonesia';
+export const HOME_TITLE = 'Baca Manga & Light Novel Bahasa Indonesia | Riztranslation';
 export const HOME_DESCRIPTION =
-  'Baca komik, manga, light novel, dan web manga terjemahan Indonesia gratis di Riztranslation.';
+  'Baca manga, light novel, dan web manga bahasa Indonesia gratis. Terjemahan Riztranslation, chapter terbaru diperbarui rutin.';
 
 export interface SeoBook {
   id: number;
@@ -52,11 +52,26 @@ export function chapterLabel(c: SeoChapter): string {
   return `${c.volume ? `Vol. ${c.volume} ` : ''}Chapter ${c.chapter}`;
 }
 
+/** Google memotong judul panjang: nama situs hanya ditambahkan kalau masih muat. */
+function fitTitle(title: string): string {
+  const branded = `${title} | ${SITE_NAME}`;
+  return branded.length <= 60 ? branded : title;
+}
+
+/** "manga", "light novel", dst. Kata yang biasa diketik saat mencari. */
+const kind = (book: SeoBook) => book.type?.trim().replace(/[_-]+/g, ' ').toLowerCase() || 'komik';
+
+/** "Judul (Judul Alternatif)" supaya pencarian judul asli ikut cocok. */
+function fullName(book: SeoBook): string {
+  const alt = book.alt_judul?.trim();
+  return alt && alt.toLowerCase() !== book.judul.toLowerCase() ? `${book.judul} (${truncate(alt, 60)})` : book.judul;
+}
+
 export function bookSeo(book: SeoBook) {
   const synopsis = toPlainText(book.synopsis ?? '');
   return {
-    title: `Baca ${book.judul} Bahasa Indonesia | ${SITE_NAME}`,
-    description: truncate(synopsis || `Baca ${book.judul} terjemahan Indonesia gratis di ${SITE_NAME}.`),
+    title: fitTitle(`${book.judul} Bahasa Indonesia`),
+    description: truncate(`Baca ${kind(book)} ${fullName(book)} bahasa Indonesia gratis. ${synopsis}`.trim()),
     image: book.cover || DEFAULT_IMAGE,
   };
 }
@@ -64,10 +79,9 @@ export function bookSeo(book: SeoBook) {
 export function chapterSeo(book: SeoBook, chapter: SeoChapter) {
   const label = chapterLabel(chapter);
   const name = chapter.nama ? `: ${chapter.nama}` : '';
-  const synopsis = toPlainText(book.synopsis ?? '');
   return {
-    title: `${book.judul} ${label} Bahasa Indonesia | ${SITE_NAME}`,
-    description: truncate(`Baca ${book.judul} ${label}${name}. ${synopsis}`.trim()),
+    title: fitTitle(`${book.judul} ${label} Bahasa Indonesia`),
+    description: truncate(`Baca ${kind(book)} ${fullName(book)} ${label}${name} terjemahan Indonesia gratis di ${SITE_NAME}.`),
     image: chapter.thumbnail || book.cover || DEFAULT_IMAGE,
   };
 }
